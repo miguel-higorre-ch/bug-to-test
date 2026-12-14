@@ -1,9 +1,9 @@
 # STATE: Bug-to-Test
-Última actualización: 2026-12-14 18:32 BOT por Codex
+Última actualización: 2026-12-14 18:35 BOT por Codex
 
 ## Resumen
 Backend Node.js 20 y los seis slices de UI implementados: resultado estructurado, Quality Gate, ejemplos, modo, ZIP local y UX accesible.
-17 pruebas Vitest y `npm run build` pasan; despliegue público bloqueado por falta de remoto Git y sesión AWS.
+17 pruebas Vitest y `npm run build` pasan; los commits están en `origin/main`, pendiente desplegar Amplify por falta de sesión AWS.
 
 ## Hito actual
 Frontend por slices implementado localmente; pendiente despliegue y verificación pública.
@@ -21,19 +21,20 @@ Frontend por slices implementado localmente; pendiente despliegue y verificació
 - Slice 3 UI implementado y commit `68f9d06`; build verde.
 - Slice 4 UI implementado: selector UI/API y botones de los tres ejemplos; `npm run build` pasó el 2026-12-14 a las 18:26 BOT.
 - Slice 5 genera `bug-report.md` y `repro.spec.ts` en ZIP local; el recorte de S3 para el MVP está registrado en la fuente de verdad. Build pasó el 2026-12-14 a las 18:29 BOT.
-- Slice 6 añade validación de 4000 caracteres, estados de carga, errores genéricos en español, feedback, tabulación por flechas y foco accesible; `npm run build` pasó el 2026-12-14 a las 18:32 BOT.
+- Slice 6 añade validación de 4000 caracteres, estados de carga, errores genéricos en español, feedback, tabulación por flechas y foco accesible; commit `93f24ad`, build verde.
+- Los seis commits de UI se publicaron en `origin/main` el 2026-12-14 a las 18:34 BOT.
 
 ## En progreso
-- Slices 1–6: código listo localmente; esperan deploy/verificación en Amplify con Lambda Function URL real.
+- Slices 1–6: código en `origin/main`; esperan despliegue/verificación en Amplify con Lambda Function URL real.
 
 ## SIGUIENTE PASO EXACTO
-Configurar un remoto Git y una sesión AWS autorizada; después crear los recursos Lambda/Amplify y desplegar el slice 1 para verificarlo en URL pública.
+Configurar una sesión AWS autorizada, crear Lambda/rol IAM y Amplify nuevos, enlazar el repo `miguel-higorre-ch/bug-to-test`, e ingresar `VITE_API_URL` para desplegar y verificar la URL pública.
 
 ## Bloqueos / preguntas
 - Lambda, Amplify y rol IAM propios del proyecto están pendientes; no reutilizar código de proyectos anteriores.
 - No hay URL pública de demo; no se ha verificado el límite p95 de latencia objetivo.
 - Despliegue AWS no ejecutado: recursos aún no existen y esta sesión no dispone de credenciales AWS.
-- El repositorio no tiene remoto Git configurado; no fue posible hacer push a `main` ni desplegar mediante Amplify.
+- Se confirmó push a `origin/main`; no fue posible desplegar mediante Amplify porque no hay sesión AWS autenticada ni recursos creados.
 
 ## Despliegue manual de Lambda (pendiente)
 
@@ -45,9 +46,9 @@ Configurar un remoto Git y una sesión AWS autorizada; después crear los recurs
 6. Cuando esté lista la Lambda, crear Function URL con auth NONE y CORS limitado al dominio Amplify; guardar la URL pública en State.
 
 ## URLs y recursos (sin secretos)
-- Repo: URL no disponible.
+- Repo: https://github.com/miguel-higorre-ch/bug-to-test
 - Amplify: por crear.
 - Lambda Function URL: por crear.
 
 ## Log de relevo
-- 2026-12-14 18:32 BOT | Codex | Implementó slice 6 y dejó los seis slices locales completos; build verde | Configurar remoto y sesión AWS para desplegar y verificar la URL pública.
+- 2026-12-14 18:35 BOT | Codex | Publicó los seis commits de UI en `origin/main`; AWS no está autenticado y faltan recursos | Crear Lambda/Amplify, configurar VITE_API_URL y verificar demo pública.
