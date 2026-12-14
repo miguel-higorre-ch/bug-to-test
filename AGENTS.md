@@ -9,6 +9,8 @@ Bug-to-Test convierte una descripción de bug en un reporte estructurado y una p
 - IA: Amazon Bedrock Converse API, Nova 2 Lite; el identificador del modelo se configura con la variable de entorno `MODEL_ID`.
 - Artefacto: S3 para el `.zip` (URL prefirmada).
 - Región: `us-east-1`. Sin base de datos y sin login.
+- `MODEL_ID` confirmado por Miguel: `amazon.nova-2-lite-v1:0`. Bedrock ya fue probado y funciona en `us-east-1`.
+- Los recursos de Bug-to-Test aún no existen: crear Lambda, Amplify y rol IAM nuevos para este proyecto. No reutilizar código de otros proyectos.
 - Desarrollador: Miguel, Senior QA/SDET. Deadline: 11:59 PM BOT; congelamiento de funcionalidades a las 8:00 PM.
 
 ## Contrato fijo de API

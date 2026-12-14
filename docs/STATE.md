@@ -1,9 +1,9 @@
 # STATE: Bug-to-Test
-Última actualización: 2026-12-14 17:46 BOT por Codex
+Última actualización: 2026-12-14 17:55 BOT por Codex
 
 ## Resumen
-Repositorio Git recién inicializado, con scaffold inicial Vite + React + TypeScript y dependencias instaladas.
-Los archivos de continuidad están preparados; aún no se ha verificado despliegue público ni pruebas asociadas.
+Repositorio Git inicializado, con scaffold inicial Vite + React + TypeScript y dependencias instaladas.
+Bedrock ya fue probado por Miguel en us-east-1 con `amazon.nova-2-lite-v1:0`; los recursos de este proyecto aún deben crearse.
 
 ## Hito actual
 Bootstrap de continuidad / preparación de especificaciones.
@@ -13,20 +13,20 @@ Bootstrap de continuidad / preparación de especificaciones.
 - AGENTS.md, CLAUDE.md, GEMINI.md, STATE.md, 05-tasks.md y .gitignore preparados para continuidad.
 
 ## En progreso
-- Bootstrap: archivos listos para el primer commit del repositorio.
+- Documentación de especificaciones y creación de recursos AWS nuevos para Bug-to-Test.
 
 ## SIGUIENTE PASO EXACTO
-Crear el commit `chore: bootstrap agent continuity files` con los archivos de continuidad.
+Crear `docs/00-fuente-de-verdad.md` usando el contrato de `docs/PLAYBOOK.md` y registrar allí las decisiones cerradas.
 
 ## Bloqueos / preguntas
 - `docs/00-fuente-de-verdad.md` no existe todavía; el contrato y las decisiones iniciales se tomaron de la sección 2 de `docs/PLAYBOOK.md`.
-- Git está inicializado, pero todavía no hay historial; `git log --oneline -10` informa que la rama `main` no tiene commits.
+- Lambda, Amplify y rol IAM propios del proyecto están pendientes; no reutilizar código de proyectos anteriores.
 - No hay URL pública de demo ni recursos AWS registrados.
 
 ## URLs y recursos (sin secretos)
 - Repo: URL no disponible.
-- Amplify: pendiente.
-- Lambda Function URL: pendiente.
+- Amplify: por crear.
+- Lambda Function URL: por crear.
 
 ## Log de relevo
-- 2026-12-14 17:46 BOT | Codex | Revalidó el bootstrap tras inicializar Git; confirmó que solo falta registrar el primer commit | Crear el commit de continuidad.
+- 2026-12-14 17:55 BOT | Codex | Registró el acceso confirmado a Bedrock, `MODEL_ID` y la creación desde cero de recursos del proyecto | Crear la fuente de verdad a partir del playbook.
