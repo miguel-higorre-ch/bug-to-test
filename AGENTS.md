@@ -35,13 +35,13 @@ Respuesta `200`:
   "playwright_test": "string (TypeScript)",
   "quality_gate": {
     "passed": 4,
-    "total": 5,
+    "total": 4,
     "checks": [{ "name": "string", "ok": true }]
   }
 }
 ```
 
-`quality_gate.total` corresponde a las cinco reglas definidas a continuación.
+`quality_gate.total` cuenta las cuatro reglas bloqueantes. La regla de `await` es un aviso incluido en `checks`, no suma al total.
 
 Errores: `400 { "error": "Entrada inválida" }`; `500 { "error": "No se pudo generar. Intenta de nuevo." }`.
 
@@ -53,7 +53,7 @@ Reglas deterministas, sin LLM:
 2. No usa `waitForTimeout`.
 3. No usa `Math.random` ni `Date.now`.
 4. No usa XPath ni selectores CSS frágiles.
-5. Las acciones usan `await` (aviso).
+5. Las acciones usan `await` (aviso no puntuable).
 
 ## Protocolo de relevo
 

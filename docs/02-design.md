@@ -61,7 +61,7 @@ App
 
 ## Linter
 
-`lint(code)` devuelve `{ passed, total, checks }`; `total` es 5. Cada check tiene nombre estable y booleano `ok`. Verifica `expect(`, ausencia de `waitForTimeout`, `Math.random`/`Date.now`, XPath/selectores CSS frágiles, y `await` en acciones asíncronas como advertencia. No ejecuta código ni consulta al modelo. La API incluye su resultado en `quality_gate`.
+`lint(code)` devuelve `{ passed, total, checks }`; `total` es 4 checks puntuables. Cada check tiene nombre estable y booleano `ok`. El array incluye además la comprobación de `await` como aviso no puntuable. No ejecuta código ni consulta al modelo. La API incluye su resultado en `quality_gate`.
 
 ## Errores
 

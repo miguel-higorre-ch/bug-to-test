@@ -4,7 +4,7 @@ Leyenda: `[ ]` pendiente, `[~]` en progreso, `[x]` hecho, `[!]` bloqueado.
 |---|---|---|---|---:|---|
 | [x] | P0 | — | Scaffold Vite + React + TypeScript + Tailwind, backend ESM, Vitest, scripts, `.env.example` y README | — | 18:01–18:07 |
 | [ ] | **P0** | RF-01, RNF-05 | Slice 1 hello end-to-end: React llama a Function URL, Lambda invoca Bedrock y la URL pública muestra respuesta | 30 | 18:00–18:30 |
-| [ ] | P0 | RF-02, RF-03, RF-04 | Validación Lambda, prompt, parseo con un reintento y Quality Gate de cinco reglas | 40 | 18:30–19:10 |
+| [x] | P0 | RF-02, RF-03, RF-04 | Implementar handler, prompt, parseo con un reintento, Quality Gate puntuable 4/4 y tests Vitest | 40 | 18:30–19:10 |
 | [ ] | P0 | RF-01, RF-05, RF-07 | Mostrar resultado, modos UI/API, tres ejemplos, estados de carga y error | 30 | 19:10–19:40 |
 | [ ] | P0 | RF-01, RNF-02, RNF-03 | Smoke E2E y estabilización antes de congelamiento | 20 | 19:40–20:00 |
 | [!] | P1 | RF-06, RNF-04 | Resolver en fuente de verdad cómo entregar URL prefirmada; después crear bucket privado y flujo de ZIP | 40 | 20:00–20:40 |

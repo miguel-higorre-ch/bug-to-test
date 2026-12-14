@@ -43,13 +43,13 @@ Este documento manda si otro documento contradice estas decisiones. Registrar aq
   "playwright_test": "string (TypeScript)",
   "quality_gate": {
     "passed": 4,
-    "total": 5,
+    "total": 4,
     "checks": [{ "name": "string", "ok": true }]
   }
 }
 ```
 
-`quality_gate.total` representa las cinco reglas. `passed` cuenta las que pasan; el ejemplo muestra 4 de 5. Errores: `400 { "error": "Entrada inválida" }`; `500 { "error": "No se pudo generar. Intenta de nuevo." }`. Respuestas JSON con `Content-Type: application/json`.
+`quality_gate.total` cuenta las cuatro reglas bloqueantes; el ejemplo muestra 4/4. `checks` también incluye el aviso no puntuable de uso de `await`. Errores: `400 { "error": "Entrada inválida" }`; `500 { "error": "No se pudo generar. Intenta de nuevo." }`. Respuestas JSON con `Content-Type: application/json`.
 
 **Pendiente de cerrar antes de implementar la descarga:** el contrato no define cómo llega la URL prefirmada al navegador. No añadir campos ni rutas sin registrar la decisión aquí. Mantener RF-06 bloqueado hasta resolverlo.
 
@@ -59,7 +59,7 @@ Este documento manda si otro documento contradice estas decisiones. Registrar aq
 2. No contiene `waitForTimeout`.
 3. No contiene `Math.random` ni `Date.now`.
 4. No usa XPath ni selectores CSS frágiles.
-5. Las acciones asíncronas usan `await` (aviso).
+5. Las acciones asíncronas usan `await` (aviso no puntuable).
 
 ## Ejemplos precargados
 
@@ -95,3 +95,4 @@ Este documento manda si otro documento contradice estas decisiones. Registrar aq
 | Fecha y hora BOT | Cambio |
 |---|---|
 | 2026-12-14 17:58 | Especificación inicial; se fija `MODEL_ID` confirmado y recursos AWS nuevos. Se interpreta `quality_gate.total` como 5 por las cinco reglas enumeradas. |
+| 2026-12-14 18:18 | `quality_gate.total` queda en 4: `await` se conserva como aviso no puntuable para concordar con el resultado 4/4 del contrato. |

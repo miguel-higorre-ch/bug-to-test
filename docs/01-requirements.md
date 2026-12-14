@@ -16,7 +16,7 @@
 
 ### RF-04 — Evaluar el test generado (Must)
 
-**Dado** el texto TypeScript generado, **cuando** corre el Quality Gate, **entonces** devuelve el resultado de las cinco reglas deterministas y sus nombres.
+**Dado** el texto TypeScript generado, **cuando** corre el Quality Gate, **entonces** devuelve cuatro checks puntuables y el aviso de `await` con nombres estables.
 
 ### RF-05 — Ofrecer ejemplos (Should)
 

@@ -1,5 +1,11 @@
 {
   "name": "bug-to-test-backend",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "scripts": {
+    "test": "vitest run --config vitest.config.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.1190.0"
+  }
 }
