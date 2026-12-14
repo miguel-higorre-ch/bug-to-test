@@ -8,7 +8,7 @@ Cada slice debe completar UI → Lambda → Bedrock y desplegarse en la URL púb
 
 - Trunk-based: rama principal, cambios pequeños y frecuentes, deploy continuo al integrar.
 - Commits en inglés con Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).
-- Documentación en español; UI y mensajes al usuario en inglés desde el rediseño de `docs/improvements/web-ui-improvements.md`.
+- Documentación interna en español; README y UI en inglés desde el rediseño de `docs/improvements/web-ui-improvements.md`.
 - Actualizar `docs/STATE.md` y `docs/05-tasks.md` al cerrar cada tarea; no dejar trabajo completado sin commit.
 
 ## Definition of Done

@@ -11,7 +11,7 @@ Leyenda: `[ ]` pendiente, `[~]` en progreso, `[x]` hecho, `[!]` bloqueado.
 | [x] | P0 | — | Scaffold Vite + React + TypeScript + Tailwind, backend ESM, Vitest, scripts, `.env.example` y README | — | 18:01–18:07 |
 | [x] | P0 | RNF-04, RNF-05 | Crear `docs/DEPLOY.md` con pasos verificables para Bedrock, IAM/Lambda, Amplify, seguridad, presupuesto y smoke final | — | 18:37–18:42 |
 | [!] | P0 | RF-04, RF-07 | Unitarias y smoke local completados; falta probar los tres ejemplos y Quality Gate contra el modelo desplegado | 40 | 20:40–21:20 |
-| [ ] | P0 | RNF-04, RNF-05, RNF-06 | README, revisión de seguridad y verificación de deploy público | 40 | 21:20–22:00 |
+| [ ] | P0 | RNF-04, RNF-05, RNF-06 | Verificación de deploy público y revisión de seguridad final (README final ya entregado) | 40 | 21:20–22:00 |
 | [ ] | P0 | — | Grabar video de demo de 4 minutos | 30 | 22:00–22:30 |
 | [ ] | P0 | — | Subir video, probar enlaces y completar envío | 60 | 22:30–23:30 |
 | [ ] | P0 | — | Reserva para bloqueos críticos; no añadir funciones | 29 | 23:30–23:59 |
@@ -25,3 +25,4 @@ Leyenda: `[ ]` pendiente, `[~]` en progreso, `[x]` hecho, `[!]` bloqueado.
 | [x] | P1 | UI | Aplicar jerarquía visual, tarjetas accesibles UI/API, ejemplos visuales, estado de borrador y README actualizado | 30 | 19:00–19:20 |
 | [x] | P1 | UI/UX | Aplicar rediseño completo de `docs/improvements/web-ui-improvements.md`: UI en inglés, componentes reutilizables, entrada por ticket, contexto opcional, progreso honesto, resultados por secciones y readiness | 40 | 19:20–19:40 |
 | [x] | P0 | UI, RF-08 | Actualizar smoke Playwright a la UI inglesa y añadir casos de modo persistente, validación vacía, URL inválida, ticket/contexto, copiar/descargar y resultados | 25 | 19:30–19:40 |
+| [x] | P0 | Entregables | README final en inglés con capturas, arquitectura Mermaid, tabla de servicios AWS, tres casos de uso, guía local/deploy, limitaciones y seguridad | 20 | 19:40–19:55 |

@@ -1,11 +1,11 @@
 # STATE: Bug-to-Test
-Última actualización: 2026-12-14 19:40 BOT por OpenCode
+Última actualización: 2026-12-14 19:55 BOT por OpenCode
 
 ## Resumen
-Backend Node.js 20 y rediseño UI/UX completo implementados. 17 pruebas Vitest y 11 pruebas Playwright pasan; `npm run build`, `npm run lint` y la verificación responsive local están verdes. `docs/TEST-REPORT.md` registra cobertura y bloqueos. `docs/DEPLOY.md` contiene la guía manual verificable. El despliegue AWS sigue pendiente por falta de sesión.
+Backend Node.js 20, rediseño UI/UX y README final en inglés implementados. 17 pruebas Vitest y 11 pruebas Playwright pasan; `npm run build`, `npm run lint` y la verificación responsive local están verdes. `docs/TEST-REPORT.md` registra cobertura y bloqueos. `docs/DEPLOY.md` contiene la guía manual verificable. El despliegue AWS sigue pendiente por falta de sesión.
 
 ## Hito actual
-Rediseño profesional aplicado y verificado en local; pendiente crear recursos AWS y verificar la demo pública.
+README final listo para el jurado; pendiente crear recursos AWS y verificar la demo pública.
 
 ## Hecho
 - Bootstrap de continuidad registrado en `01cb5dc`.
@@ -34,6 +34,8 @@ Rediseño profesional aplicado y verificado en local; pendiente crear recursos A
 - Componentes reutilizables en `src/components`, utilidades en `src/lib` y datos de ejemplos en `src/data`; se eliminó `src/App.css` porque no se importaba.
 - `npm run build`, `npm test` (17/17), `npm run lint` y `npm run test:e2e` (11/11) pasan el 2026-12-14 a las 19:40 BOT.
 - Verificado sin overflow horizontal en 320, 390, 768 y 1440 px.
+- README final en inglés con one-liner, badge de demo pendiente, problema/solución, capturas reales, arquitectura Mermaid, tabla Amplify/Lambda/Bedrock/S3, contrato API, diferenciadores, tres casos de uso, ejecución local, despliegue, limitaciones, trabajo futuro y seguridad.
+- Capturas reales en `docs/assets/`: workspace de escritorio y resultado generado; la segunda usa una respuesta simulada y así se declara en el README.
 
 ## En progreso
 - UI/UX y pruebas locales completas; esperan despliegue/verificación en Amplify con Lambda Function URL real.
@@ -69,3 +71,4 @@ Seguir [docs/DEPLOY.md](DEPLOY.md). Resumen: `/backend` → `npm ci --omit=dev` 
 - 2026-12-14 18:58 BOT | Codex | Verificó 17/17 Vitest y 4/4 Playwright locales; añadió `e2e/smoke.spec.ts` y `docs/TEST-REPORT.md`; las respuestas reales del modelo no están disponibles sin Lambda URL | Desplegar según `docs/DEPLOY.md`, ejecutar los tres ejemplos y validar sintaxis y Quality Gate de cada respuesta real.
 - 2026-12-14 19:20 BOT | Codex | Aplicó el rediseño de interfaz acotado al flujo y API existentes; build verde; actualizó README | Desplegar UI en Amplify y revisar visualmente la URL pública cuando se creen los recursos AWS.
 - 2026-12-14 19:40 BOT | OpenCode | Aplicó el rediseño completo de `docs/improvements/web-ui-improvements.md`: UI y salida en inglés, entrada por descripción o ticket, contexto opcional compuesto en `input`, resultados por secciones, readiness y 11 E2E verdes; OpenAPI queda fuera de alcance | Desplegar según `docs/DEPLOY.md` y probar los tres ejemplos contra Bedrock.
+- 2026-12-14 19:55 BOT | OpenCode | Publicó el README final en inglés con capturas, arquitectura Mermaid, tabla de servicios AWS, tres casos de uso, guía local/deploy, limitaciones honestas y seguridad; documentos internos siguen en español | Crear Lambda/Amplify, reemplazar el placeholder de demo y ejecutar los tres ejemplos reales.
