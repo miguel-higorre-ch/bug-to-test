@@ -2,6 +2,12 @@ Leyenda: `[ ]` pendiente, `[~]` en progreso, `[x]` hecho, `[!]` bloqueado.
 
 | Estado | Prioridad | Requisito | Tarea | Est. min | Bloque BOT |
 |---|---|---|---|---:|---|
+| [!] | **P0** | RF-01, RNF-05 | Slice 1 UI→Lambda: textarea, POST a `VITE_API_URL` y respuesta cruda implementados; pendiente deploy y URL pública (sin remoto ni sesión AWS) | 15 | 18:20–18:35 |
+| [ ] | P0 | RF-01 | Slice 2: tabs y reporte estructurado, test con copiar y preguntas faltantes | 30 | 18:35–19:05 |
+| [ ] | P0 | RF-04 | Slice 3: badge del Quality Gate y checks expandibles | 15 | 19:05–19:20 |
+| [ ] | P0 | RF-05 | Slice 4: selector UI/API y tres ejemplos precargados | 15 | 19:20–19:35 |
+| [ ] | P1 | RF-06 | Slice 5: ZIP descargable; elegir generación local o URL de S3 según contrato vigente | 15 | 19:35–19:50 |
+| [ ] | P0 | RF-02, RF-07, RNF-02, RNF-03 | Slice 6: robustez, contador, errores, responsive y accesibilidad | 10 | 19:50–20:00 |
 | [x] | P0 | — | Scaffold Vite + React + TypeScript + Tailwind, backend ESM, Vitest, scripts, `.env.example` y README | — | 18:01–18:07 |
 | [ ] | **P0** | RF-01, RNF-05 | Slice 1 hello end-to-end: React llama a Function URL, Lambda invoca Bedrock y la URL pública muestra respuesta | 30 | 18:00–18:30 |
 | [x] | P0 | RF-02, RF-03, RF-04 | Implementar handler, prompt, parseo con un reintento, Quality Gate puntuable 4/4 y tests Vitest | 40 | 18:30–19:10 |

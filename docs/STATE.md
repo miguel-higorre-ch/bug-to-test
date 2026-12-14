@@ -1,12 +1,12 @@
 # STATE: Bug-to-Test
-Última actualización: 2026-12-14 18:19 BOT por Codex
+Última actualización: 2026-12-14 18:22 BOT por Codex
 
 ## Resumen
-Backend Node.js 20 implementado: Lambda con Bedrock Converse, validación, parseo con un reintento y Quality Gate.
-17 pruebas Vitest pasan desde la raíz y `/backend`; AWS aún no se ha desplegado.
+Backend Node.js 20 y slice 1 de UI implementados: textarea, POST a `VITE_API_URL` y respuesta cruda.
+17 pruebas Vitest y `npm run build` pasan; despliegue público bloqueado por falta de remoto Git y sesión AWS.
 
 ## Hito actual
-Backend; siguiente hito: desplegar Lambda y completar el slice hello end-to-end.
+Frontend por slices; slice 1 implementado localmente, pendiente de despliegue público.
 
 ## Hecho
 - Bootstrap de continuidad registrado en `01cb5dc`.
@@ -16,18 +16,20 @@ Backend; siguiente hito: desplegar Lambda y completar el slice hello end-to-end.
 - Build verificado: `npm run build` pasó el 2026-12-14 a las 18:06 BOT.
 - Implementados `backend/handler.mjs` y `backend/lint.mjs`, con 17 casos Vitest en `backend/lint.test.mjs` y `backend/handler.test.mjs`.
 - `npm test` pasó desde `/backend` el 2026-12-14 a las 18:18 BOT y desde la raíz a las 18:19 BOT.
+- Slice 1 UI implementado en `src/App.tsx`; `npm run build` pasó el 2026-12-14 a las 18:22 BOT.
 
 ## En progreso
-- Implementación del slice 1; aún no hay recursos AWS ni URL pública.
+- Slice 1: código listo; falta verificarlo en Amplify con Lambda Function URL real.
 
 ## SIGUIENTE PASO EXACTO
-Crear un rol IAM y Lambda nuevos, empaquetar backend con dependencias, y desplegar el slice 1 hello end-to-end (UI → Lambda → Bedrock) en URL pública.
+Configurar un remoto Git y una sesión AWS autorizada; después crear los recursos Lambda/Amplify y desplegar el slice 1 para verificarlo en URL pública.
 
 ## Bloqueos / preguntas
 - Lambda, Amplify y rol IAM propios del proyecto están pendientes; no reutilizar código de proyectos anteriores.
 - No hay URL pública de demo; no se ha verificado el límite p95 de latencia objetivo.
 - RF-06: el contrato no define cómo entregar la URL prefirmada al cliente; resolverlo antes de implementar descarga.
 - Despliegue AWS no ejecutado: recursos aún no existen y esta sesión no dispone de credenciales AWS.
+- El repositorio no tiene remoto Git configurado; no fue posible hacer push a `main` ni desplegar mediante Amplify.
 
 ## Despliegue manual de Lambda (pendiente)
 
@@ -44,4 +46,4 @@ Crear un rol IAM y Lambda nuevos, empaquetar backend con dependencias, y despleg
 - Lambda Function URL: por crear.
 
 ## Log de relevo
-- 2026-12-14 18:19 BOT | Codex | Implementó handler Bedrock, validación, parser con retry y Quality Gate; 17 pruebas Vitest pasan. Documentó despliegue manual | Crear rol/Lambda y desplegar el slice end-to-end.
+- 2026-12-14 18:22 BOT | Codex | Implementó slice 1 de UI y verificó build; detectó falta de remoto y sesión AWS | Configurar remoto y sesión AWS para desplegar y verificar URL pública.
