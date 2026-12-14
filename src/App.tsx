@@ -38,6 +38,7 @@ function App() {
   const [result, setResult] = useState<Result | null>(null)
   const [rawResponse, setRawResponse] = useState('')
   const [activeTab, setActiveTab] = useState<ResultTab>('report')
+  const [showQualityChecks, setShowQualityChecks] = useState(false)
 
   async function generate() {
     const apiUrl = import.meta.env.VITE_API_URL?.replace(/\/$/, '')
@@ -191,6 +192,28 @@ function App() {
               ) : <p className="mt-3 text-slate-600">No se señalaron datos faltantes.</p>}
             </div>
           )}
+
+          <div className="border-t border-slate-200 p-5">
+            <button
+              type="button"
+              aria-expanded={showQualityChecks}
+              aria-controls="quality-gate-checks"
+              className={`rounded-full px-4 py-2 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 ${result.quality_gate?.passed === result.quality_gate?.total ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}`}
+              onClick={() => setShowQualityChecks((visible) => !visible)}
+            >
+              Quality Gate: {result.quality_gate?.passed ?? 0}/{result.quality_gate?.total ?? 0}
+            </button>
+            {showQualityChecks && (
+              <ul id="quality-gate-checks" className="mt-3 grid gap-2 sm:grid-cols-2">
+                {(result.quality_gate?.checks ?? []).map((check, index) => (
+                  <li key={`${index}-${check.name}`} className="flex items-start gap-2 rounded-lg bg-slate-50 p-3 text-sm">
+                    <span aria-hidden="true" className={check.ok ? 'font-bold text-emerald-700' : 'font-bold text-rose-700'}>{check.ok ? '✓' : '✗'}</span>
+                    <span>{check.name}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </section>
       )}
 

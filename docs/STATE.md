@@ -2,7 +2,7 @@
 Última actualización: 2026-12-14 18:25 BOT por Codex
 
 ## Resumen
-Backend Node.js 20 y slices 1–2 de UI implementados: llamada a API, respuesta estructurada, tabs de reporte/test/preguntas y copia del test.
+Backend Node.js 20 y slices 1–3 de UI implementados: respuesta estructurada con tabs, copia de test y Quality Gate expandible.
 17 pruebas Vitest y `npm run build` pasan; despliegue público bloqueado por falta de remoto Git y sesión AWS.
 
 ## Hito actual
@@ -17,10 +17,11 @@ Frontend por slices; slice 1 implementado localmente, pendiente de despliegue p�
 - Implementados `backend/handler.mjs` y `backend/lint.mjs`, con 17 casos Vitest en `backend/lint.test.mjs` y `backend/handler.test.mjs`.
 - `npm test` pasó desde `/backend` el 2026-12-14 a las 18:18 BOT y desde la raíz a las 18:19 BOT.
 - Slice 1 UI implementado y commit `5af7617`; verificación local con build verde.
-- Slice 2 UI implementado en `src/App.tsx`; `npm run build` pasó el 2026-12-14 a las 18:25 BOT.
+- Slice 2 UI implementado y commit `6798f33`; build verde.
+- Slice 3 UI implementado: badge y detalle de checks; `npm run build` pasó el 2026-12-14 a las 18:25 BOT.
 
 ## En progreso
-- Slices 1–2: código listo localmente; ambos esperan deploy/verificación en Amplify con Lambda Function URL real.
+- Slices 1–3: código listo localmente; esperan deploy/verificación en Amplify con Lambda Function URL real.
 
 ## SIGUIENTE PASO EXACTO
 Configurar un remoto Git y una sesión AWS autorizada; después crear los recursos Lambda/Amplify y desplegar el slice 1 para verificarlo en URL pública.
@@ -47,4 +48,4 @@ Configurar un remoto Git y una sesión AWS autorizada; después crear los recurs
 - Lambda Function URL: por crear.
 
 ## Log de relevo
-- 2026-12-14 18:25 BOT | Codex | Implementó slice 2 de resultado estructurado, tabs y copia; build verde; no puede desplegar por falta de remoto/sesión AWS | Implementar slice 3; publicar los slices cuando haya remoto y sesión AWS.
+- 2026-12-14 18:25 BOT | Codex | Implementó slice 3, badge Quality Gate y checks expandibles; build verde | Implementar slice 4; publicar los slices cuando haya remoto y sesión AWS.
