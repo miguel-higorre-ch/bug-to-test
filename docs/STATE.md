@@ -1,12 +1,12 @@
 # STATE: Bug-to-Test
-Última actualización: 2026-12-14 18:29 BOT por Codex
+Última actualización: 2026-12-14 18:32 BOT por Codex
 
 ## Resumen
-Backend Node.js 20 y slices 1–5 de UI implementados: resultado estructurado, Quality Gate, ejemplos, modo y ZIP local.
+Backend Node.js 20 y los seis slices de UI implementados: resultado estructurado, Quality Gate, ejemplos, modo, ZIP local y UX accesible.
 17 pruebas Vitest y `npm run build` pasan; despliegue público bloqueado por falta de remoto Git y sesión AWS.
 
 ## Hito actual
-Frontend por slices; slice 1 implementado localmente, pendiente de despliegue público.
+Frontend por slices implementado localmente; pendiente despliegue y verificación pública.
 
 ## Hecho
 - Bootstrap de continuidad registrado en `01cb5dc`.
@@ -21,9 +21,10 @@ Frontend por slices; slice 1 implementado localmente, pendiente de despliegue p�
 - Slice 3 UI implementado y commit `68f9d06`; build verde.
 - Slice 4 UI implementado: selector UI/API y botones de los tres ejemplos; `npm run build` pasó el 2026-12-14 a las 18:26 BOT.
 - Slice 5 genera `bug-report.md` y `repro.spec.ts` en ZIP local; el recorte de S3 para el MVP está registrado en la fuente de verdad. Build pasó el 2026-12-14 a las 18:29 BOT.
+- Slice 6 añade validación de 4000 caracteres, estados de carga, errores genéricos en español, feedback, tabulación por flechas y foco accesible; `npm run build` pasó el 2026-12-14 a las 18:32 BOT.
 
 ## En progreso
-- Slices 1–5: código listo localmente; esperan deploy/verificación en Amplify con Lambda Function URL real.
+- Slices 1–6: código listo localmente; esperan deploy/verificación en Amplify con Lambda Function URL real.
 
 ## SIGUIENTE PASO EXACTO
 Configurar un remoto Git y una sesión AWS autorizada; después crear los recursos Lambda/Amplify y desplegar el slice 1 para verificarlo en URL pública.
@@ -49,4 +50,4 @@ Configurar un remoto Git y una sesión AWS autorizada; después crear los recurs
 - Lambda Function URL: por crear.
 
 ## Log de relevo
-- 2026-12-14 18:29 BOT | Codex | Implementó slice 5 con ZIP local; recortó S3 del MVP y registró el cambio; build verde | Implementar slice 6; publicar cuando haya remoto y sesión AWS.
+- 2026-12-14 18:32 BOT | Codex | Implementó slice 6 y dejó los seis slices locales completos; build verde | Configurar remoto y sesión AWS para desplegar y verificar la URL pública.

@@ -53,56 +53,106 @@ function highlightTest(code: string) {
   })
 }
 
+function isResult(value: unknown): value is Result {
+  if (!value || typeof value !== 'object') return false
+  const data = value as Partial<Result>
+  const environment = data.environment
+  const gate = data.quality_gate
+
+  return typeof data.title === 'string'
+    && ['Low', 'Medium', 'High', 'Critical'].includes(data.severity ?? '')
+    && !!environment
+    && ['browser', 'url', 'os'].every((key) => typeof environment[key as keyof typeof environment] === 'string')
+    && Array.isArray(data.steps)
+    && data.steps.every((step) => typeof step === 'string')
+    && typeof data.expected === 'string'
+    && typeof data.actual === 'string'
+    && Array.isArray(data.missing_info)
+    && typeof data.playwright_test === 'string'
+    && !!gate
+    && typeof gate.passed === 'number'
+    && typeof gate.total === 'number'
+    && Array.isArray(gate.checks)
+    && gate.checks.every((check) => typeof check.name === 'string' && typeof check.ok === 'boolean')
+}
+
 function App() {
   const [input, setInput] = useState('')
   const [result, setResult] = useState<Result | null>(null)
-  const [rawResponse, setRawResponse] = useState('')
   const [activeTab, setActiveTab] = useState<ResultTab>('report')
   const [showQualityChecks, setShowQualityChecks] = useState(false)
   const [mode, setMode] = useState<TestMode>('ui')
-  const [downloadStatus, setDownloadStatus] = useState('')
+  const [isLoading, setIsLoading] = useState(false)
+  const [errorMessage, setErrorMessage] = useState('')
+  const [feedback, setFeedback] = useState('')
 
   async function generate() {
-    const apiUrl = import.meta.env.VITE_API_URL?.replace(/\/$/, '')
-    if (!apiUrl) {
-      setRawResponse('VITE_API_URL no está configurada.')
-      setResult(null)
+    setErrorMessage('')
+    setFeedback('')
+    setResult(null)
+
+    if (!input.trim()) {
+      setErrorMessage('Escribe una descripción del bug antes de generar.')
+      return
+    }
+    if (input.length > 4000) {
+      setErrorMessage('La descripción no puede superar los 4000 caracteres.')
       return
     }
 
+    const apiUrl = import.meta.env.VITE_API_URL?.replace(/\/$/, '')
+    if (!apiUrl) {
+      setErrorMessage('La API aún no está configurada. Intenta de nuevo más tarde.')
+      return
+    }
+
+    setIsLoading(true)
     try {
       const response = await fetch(`${apiUrl}/generate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ input, mode }),
       })
-      const text = await response.text()
-      try {
-        const data = JSON.parse(text) as Partial<Result>
-        if (typeof data.title === 'string' && Array.isArray(data.steps)) {
-          setResult(data as Result)
-          setRawResponse('')
-          setActiveTab('report')
-          return
-        }
-      } catch {
-        // El cuerpo no es JSON: se mantiene disponible para diagnóstico durante este slice.
+      const data: unknown = await response.json().catch(() => null)
+
+      if (!response.ok) {
+        setErrorMessage(response.status === 400
+          ? 'Entrada inválida. Revisa la descripción e inténtalo de nuevo.'
+          : 'No se pudo generar. Intenta de nuevo.')
+        return
       }
-      setResult(null)
-      setRawResponse(text || `HTTP ${response.status}`)
+
+      if (isResult(data)) {
+        setResult(data)
+        setActiveTab('report')
+        setShowQualityChecks(false)
+        return
+      }
+
+      setErrorMessage('La API devolvió una respuesta inesperada. Intenta de nuevo.')
     } catch {
-      setResult(null)
-      setRawResponse('No se pudo conectar con la API.')
+      setErrorMessage('No se pudo conectar con el servicio. Revisa tu conexión e inténtalo de nuevo.')
+    } finally {
+      setIsLoading(false)
     }
   }
 
   async function copyTest() {
-    if (result) await navigator.clipboard.writeText(result.playwright_test)
+    if (!result) return
+    try {
+      await navigator.clipboard.writeText(result.playwright_test)
+      setFeedback('Test copiado al portapapeles.')
+      setErrorMessage('')
+    } catch {
+      setErrorMessage('No se pudo copiar el test. Selecciónalo y cópialo manualmente.')
+    }
   }
 
   async function downloadZip() {
     if (!result) return
-
+    setErrorMessage('')
+    setFeedback('')
+    try {
     const report = [
       `# ${result.title}`,
       '',
@@ -138,7 +188,10 @@ function App() {
     link.click()
     link.remove()
     window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
-    setDownloadStatus('ZIP descargado.')
+      setFeedback('ZIP descargado.')
+    } catch {
+      setErrorMessage('No se pudo crear el ZIP. Intenta de nuevo.')
+    }
   }
 
   const severityClasses: Record<Severity, string> = {
@@ -155,7 +208,7 @@ function App() {
   ]
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-5xl flex-col gap-6 px-6 py-12 text-slate-900">
+    <main aria-busy={isLoading} className="mx-auto flex min-h-screen max-w-5xl flex-col gap-6 px-4 py-8 text-slate-900 sm:px-6 sm:py-12">
       <header>
         <p className="text-sm font-semibold uppercase tracking-[0.2em] text-indigo-700">Bug-to-Test</p>
         <h1 className="mt-3 text-4xl font-bold tracking-tight">El bug nace con un test ejecutable.</h1>
@@ -184,6 +237,7 @@ function App() {
                 onClick={() => {
                   setInput(example.input)
                   setMode(example.mode)
+                  setErrorMessage('')
                 }}
               >
                 {example.title}
@@ -195,18 +249,31 @@ function App() {
         <label htmlFor="bug-input" className="mt-5 block font-semibold">Describe el bug</label>
         <textarea
           id="bug-input"
+          maxLength={4000}
+          aria-describedby="bug-input-hint bug-input-count"
           className="mt-3 min-h-40 w-full rounded-xl border border-slate-300 p-4 outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
           placeholder="¿Qué ocurrió y qué esperabas que ocurriera?"
           value={input}
-          onChange={(event) => setInput(event.target.value)}
+          onChange={(event) => {
+            setInput(event.target.value)
+            setErrorMessage('')
+          }}
         />
+        <div className="mt-2 flex flex-wrap justify-between gap-2 text-sm text-slate-600">
+          <span id="bug-input-hint">Incluye lo que ocurrió y lo que esperabas.</span>
+          <span id="bug-input-count" aria-live="polite">{input.length}/4000</span>
+        </div>
         <button
           type="button"
-          className="mt-4 rounded-xl bg-indigo-700 px-5 py-3 font-semibold text-white hover:bg-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700"
+          disabled={isLoading || !input.trim()}
+          className="mt-4 rounded-xl bg-indigo-700 px-5 py-3 font-semibold text-white hover:bg-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
           onClick={generate}
         >
-          Generar
+          {isLoading ? 'Generando…' : 'Generar'}
         </button>
+        {isLoading && <p role="status" className="mt-3 text-sm text-indigo-800">Generando reporte y test…</p>}
+        {errorMessage && <p id="request-error" role="alert" className="mt-3 rounded-lg bg-rose-50 p-3 text-sm font-medium text-rose-900">{errorMessage}</p>}
+        {feedback && <p aria-live="polite" className="mt-3 text-sm text-emerald-800">{feedback}</p>}
       </section>
 
       {result && (
@@ -217,11 +284,21 @@ function App() {
                 type="button"
                 role="tab"
                 aria-selected={activeTab === tab.id}
+                tabIndex={activeTab === tab.id ? 0 : -1}
                 aria-controls={`panel-${tab.id}`}
                 id={`tab-${tab.id}`}
                 key={tab.id}
                 className={`whitespace-nowrap border-b-2 px-3 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-indigo-700 ${activeTab === tab.id ? 'border-indigo-700 text-indigo-800' : 'border-transparent text-slate-500 hover:text-slate-900'}`}
                 onClick={() => setActiveTab(tab.id)}
+                onKeyDown={(event) => {
+                  if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
+                  event.preventDefault()
+                  const direction = event.key === 'ArrowRight' ? 1 : -1
+                  const currentIndex = tabs.findIndex((item) => item.id === tab.id)
+                  const nextTab = tabs[(currentIndex + direction + tabs.length) % tabs.length]
+                  setActiveTab(nextTab.id)
+                  document.getElementById(`tab-${nextTab.id}`)?.focus()
+                }}
               >
                 {tab.label}
               </button>
@@ -306,7 +383,6 @@ function App() {
                 ))}
               </ul>
             )}
-            {downloadStatus && <p aria-live="polite" className="mt-2 text-sm text-emerald-800">{downloadStatus}</p>}
             <button
               type="button"
               className="rounded-xl border border-slate-300 px-4 py-2 font-semibold hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-indigo-700"
@@ -318,12 +394,6 @@ function App() {
         </section>
       )}
 
-      {rawResponse && (
-        <section aria-live="polite" className="rounded-2xl border border-slate-200 bg-slate-950 p-6 text-slate-100">
-          <h2 className="font-semibold">Respuesta de la API</h2>
-          <pre className="mt-3 overflow-x-auto whitespace-pre-wrap break-words text-sm">{rawResponse}</pre>
-        </section>
-      )}
     </main>
   )
 }
