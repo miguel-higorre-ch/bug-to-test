@@ -1,12 +1,12 @@
 # STATE: Bug-to-Test
-Última actualización: 2026-12-14 18:35 BOT por Codex
+Última actualización: 2026-12-14 18:44 BOT por Codex
 
 ## Resumen
 Backend Node.js 20 y los seis slices de UI implementados: resultado estructurado, Quality Gate, ejemplos, modo, ZIP local y UX accesible.
-17 pruebas Vitest y `npm run build` pasan; los commits están en `origin/main`, pendiente desplegar Amplify por falta de sesión AWS.
+17 pruebas Vitest y `npm run build` pasan; `docs/DEPLOY.md` contiene la guía manual verificable. El despliegue AWS sigue pendiente por falta de sesión.
 
 ## Hito actual
-Frontend por slices implementado localmente; pendiente despliegue y verificación pública.
+Guía de despliegue lista; pendiente crear recursos AWS y verificar la demo pública.
 
 ## Hecho
 - Bootstrap de continuidad registrado en `01cb5dc`.
@@ -23,32 +23,36 @@ Frontend por slices implementado localmente; pendiente despliegue y verificació
 - Slice 5 genera `bug-report.md` y `repro.spec.ts` en ZIP local; el recorte de S3 para el MVP está registrado en la fuente de verdad. Build pasó el 2026-12-14 a las 18:29 BOT.
 - Slice 6 añade validación de 4000 caracteres, estados de carga, errores genéricos en español, feedback, tabulación por flechas y foco accesible; commit `93f24ad`, build verde.
 - Los seis commits de UI se publicaron en `origin/main` el 2026-12-14 a las 18:34 BOT.
+- Creada `docs/DEPLOY.md` con comprobaciones para Bedrock, Lambda/IAM, Amplify, seguridad, presupuesto y los tres ejemplos; README enlaza la guía.
+- La guía contempla que Node.js 20 ya está deprecated: la consola bloquea create/update, pero AWS CLI permite creación hasta la fecha global de bloqueo indicada por la política actual.
 
 ## En progreso
 - Slices 1–6: código en `origin/main`; esperan despliegue/verificación en Amplify con Lambda Function URL real.
 
 ## SIGUIENTE PASO EXACTO
-Configurar una sesión AWS autorizada, crear Lambda/rol IAM y Amplify nuevos, enlazar el repo `miguel-higorre-ch/bug-to-test`, e ingresar `VITE_API_URL` para desplegar y verificar la URL pública.
+Ejecutar `docs/DEPLOY.md`: validar Bedrock, crear rol IAM y Lambda Node.js 20 vía CLI, crear Function URL y Amplify, y registrar URLs públicas verificadas.
 
 ## Bloqueos / preguntas
 - Lambda, Amplify y rol IAM propios del proyecto están pendientes; no reutilizar código de proyectos anteriores.
 - No hay URL pública de demo; no se ha verificado el límite p95 de latencia objetivo.
 - Despliegue AWS no ejecutado: recursos aún no existen y esta sesión no dispone de credenciales AWS.
 - Se confirmó push a `origin/main`; no fue posible desplegar mediante Amplify porque no hay sesión AWS autenticada ni recursos creados.
+- AWS marca Node.js 20 deprecated desde 2026-04-30; la consola ya no permite crear/actualizar con ese runtime. AWS CLI todavía permite crear hasta el bloqueo programado para 2027-07-29. Planificar migración tras el hackathon según `docs/DEPLOY.md`.
 
 ## Despliegue manual de Lambda (pendiente)
 
-1. En `/backend`, ejecutar `npm ci --omit=dev` para instalar el SDK de Bedrock de producción.
-2. Crear el ZIP desde esa carpeta para que los archivos queden en la raíz: `Compress-Archive -Path handler.mjs,lint.mjs,package.json,package-lock.json,node_modules -DestinationPath function.zip -Force`. Incluir `handler.mjs`, `lint.mjs`, `package.json`, `package-lock.json` y `node_modules/`; no incluir tests ni secretos.
-3. Crear Lambda nueva en `us-east-1`, runtime Node.js 20, handler `handler.handler`, timeout 60 s y memoria 512 MB; cargar el ZIP.
-4. Configurar variable de entorno `MODEL_ID=amazon.nova-2-lite-v1:0`.
-5. Asignar un rol nuevo con trust para Lambda y permiso mínimo `bedrock:InvokeModel` solo sobre el recurso del modelo/inference profile usado. El MVP no requiere permisos S3. No guardar ARN reales en este repo.
-6. Cuando esté lista la Lambda, crear Function URL con auth NONE y CORS limitado al dominio Amplify; guardar la URL pública en State.
+Seguir [docs/DEPLOY.md](DEPLOY.md). Resumen: `/backend` → `npm ci --omit=dev` → empaquetar `handler.mjs`, `lint.mjs`, manifiestos y `node_modules/`; crear el rol con `AWSLambdaBasicExecutionRole` más `bedrock:InvokeModel` mínimo; usar AWS CLI para crear la función Node.js 20 (runtime deprecated y bloqueado desde consola); configurar `MODEL_ID`; crear Function URL auth NONE/CORS limitado y luego enlazar Amplify.
 
 ## URLs y recursos (sin secretos)
 - Repo: https://github.com/miguel-higorre-ch/bug-to-test
 - Amplify: por crear.
 - Lambda Function URL: por crear.
 
+## Guía de despliegue
+
+- Procedimiento manual: `docs/DEPLOY.md`.
+- Modelo probado por Miguel: `amazon.nova-2-lite-v1:0`; URL Amplify y Function URL pendientes.
+
 ## Log de relevo
 - 2026-12-14 18:35 BOT | Codex | Publicó los seis commits de UI en `origin/main`; AWS no está autenticado y faltan recursos | Crear Lambda/Amplify, configurar VITE_API_URL y verificar demo pública.
+- 2026-12-14 18:44 BOT | Codex | Redactó guía manual de despliegue y verificación; añadió la ruta AWS CLI por deprecación de Node.js 20; AWS sigue sin sesión | Ejecutar `docs/DEPLOY.md` con Miguel y registrar URLs reales tras el despliegue.

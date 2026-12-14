@@ -39,6 +39,8 @@ npm run test:e2e
 
 El backend implementa `POST /generate`; aún falta desplegar los recursos AWS y añadir las pruebas E2E. La API usa `MODEL_ID` en Lambda; no guardes secretos en archivos versionados.
 
+Guía de despliegue manual: [docs/DEPLOY.md](docs/DEPLOY.md).
+
 ## Servicios AWS usados
 
 | Servicio | Uso previsto |

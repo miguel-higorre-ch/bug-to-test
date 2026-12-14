@@ -9,6 +9,7 @@ Leyenda: `[ ]` pendiente, `[~]` en progreso, `[x]` hecho, `[!]` bloqueado.
 | [!] | P1 | RF-06 | Slice 5 implementado: ZIP local con `bug-report.md` y `repro.spec.ts`; pendiente deploy público | 15 | 19:35–19:50 |
 | [!] | P0 | RF-02, RF-07, RNF-02, RNF-03 | Slice 6 implementado: validación, carga, errores, contador, responsive y accesibilidad; pendiente deploy público | 10 | 19:50–20:00 |
 | [x] | P0 | — | Scaffold Vite + React + TypeScript + Tailwind, backend ESM, Vitest, scripts, `.env.example` y README | — | 18:01–18:07 |
+| [x] | P0 | RNF-04, RNF-05 | Crear `docs/DEPLOY.md` con pasos verificables para Bedrock, IAM/Lambda, Amplify, seguridad, presupuesto y smoke final | — | 18:37–18:42 |
 | [ ] | P0 | RF-04, RF-07 | Vitest para linter/parseo; Playwright smoke y verificación manual de tres ejemplos | 40 | 20:40–21:20 |
 | [ ] | P0 | RNF-04, RNF-05, RNF-06 | README, revisión de seguridad y verificación de deploy público | 40 | 21:20–22:00 |
 | [ ] | P0 | — | Grabar video de demo de 4 minutos | 30 | 22:00–22:30 |

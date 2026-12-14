@@ -72,7 +72,7 @@ App
 
 ## IAM mínimo
 
-Crear un rol nuevo para Lambda. Permitir `bedrock:InvokeModel` únicamente sobre el recurso del modelo/inference profile usado. El MVP no requiere permisos S3. No guardar ARN reales en el repositorio.
+Crear un rol nuevo para Lambda. Permitir `bedrock:InvokeModel` únicamente sobre el recurso del modelo/inference profile usado y CloudWatch Logs para que Lambda escriba sus logs. El MVP no requiere permisos S3. No guardar ARN reales en el repositorio.
 
 ## Wireframe
 
