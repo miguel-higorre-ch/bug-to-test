@@ -3,7 +3,7 @@ Leyenda: `[ ]` pendiente, `[~]` en progreso, `[x]` hecho, `[!]` bloqueado.
 | Estado | Prioridad | Requisito | Tarea | Est. min | Bloque BOT |
 |---|---|---|---|---:|---|
 | [!] | **P0** | RF-01, RNF-05 | Slice 1 UI→Lambda: textarea, POST a `VITE_API_URL` y respuesta cruda implementados; pendiente deploy en Amplify y URL pública (sin sesión AWS) | 15 | 18:20–18:35 |
-| [!] | P0 | RF-01 | Slice 2 UI implementado: tabs, reporte estructurado, test resaltado/copiar y preguntas faltantes; pendiente deploy público | 30 | 18:35–19:05 |
+| [!] | P0 | RF-01 | Slice 2 UI implementado: resultado estructurado por secciones, test resaltado/copiar y preguntas faltantes; pendiente deploy público | 30 | 18:35–19:05 |
 | [!] | P0 | RF-04 | Slice 3 implementado: badge del Quality Gate y checks expandibles; pendiente deploy público | 15 | 19:05–19:20 |
 | [!] | P0 | RF-05 | Slice 4 implementado: selector UI/API y tres ejemplos precargados; pendiente deploy público | 15 | 19:20–19:35 |
 | [!] | P1 | RF-06 | Slice 5 implementado: ZIP local con `bug-report.md` y `repro.spec.ts`; pendiente deploy público | 15 | 19:35–19:50 |
@@ -23,3 +23,5 @@ Leyenda: `[ ]` pendiente, `[~]` en progreso, `[x]` hecho, `[!]` bloqueado.
 | [x] | P0 | RF-04, RF-07 | Verificar cobertura Vitest de las cinco reglas y parseo; añadir smoke Playwright local; documentar resultados | 40 | 18:44–18:58 |
 | [!] | P0 | RF-04, RF-07 | Ejecutar los tres ejemplos contra Bedrock desplegado, anotar cada Quality Gate y validar sintaxis del test generado | — | Pendiente de Function URL y Amplify |
 | [x] | P1 | UI | Aplicar jerarquía visual, tarjetas accesibles UI/API, ejemplos visuales, estado de borrador y README actualizado | 30 | 19:00–19:20 |
+| [x] | P1 | UI/UX | Aplicar rediseño completo de `docs/improvements/web-ui-improvements.md`: UI en inglés, componentes reutilizables, entrada por ticket, contexto opcional, progreso honesto, resultados por secciones y readiness | 40 | 19:20–19:40 |
+| [x] | P0 | UI, RF-08 | Actualizar smoke Playwright a la UI inglesa y añadir casos de modo persistente, validación vacía, URL inválida, ticket/contexto, copiar/descargar y resultados | 25 | 19:30–19:40 |

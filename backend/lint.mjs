@@ -33,21 +33,21 @@ function hasUnawaitedAction(code) {
 export function lint(code) {
   const source = typeof code === 'string' ? code : ''
   const checks = [
-    { name: 'Incluye al menos un expect()', ok: /\bexpect\s*\(/.test(source) },
-    { name: 'No usa waitForTimeout', ok: !/\bwaitForTimeout\b/.test(source) },
+    { name: 'Includes at least one expect()', ok: /\bexpect\s*\(/.test(source) },
+    { name: 'Does not use waitForTimeout', ok: !/\bwaitForTimeout\b/.test(source) },
     {
-      name: 'No usa Math.random ni Date.now',
+      name: 'Does not use Math.random or Date.now',
       ok: !/\bMath\s*\.\s*random\s*\(|\bDate\s*\.\s*now\s*\(/.test(source),
     },
     {
-      name: 'Usa selectores semánticos',
+      name: 'Uses semantic selectors',
       ok: !/\bxpath\s*=|\.locator\(\s*['"`]\s*(?:\/\/|\.\/)/i.test(source)
         && !hasFragileSelector(source),
     },
   ]
 
   checks.push({
-    name: 'Las acciones asíncronas usan await (aviso)',
+    name: 'Async actions use await (warning)',
     ok: !hasUnawaitedAction(source),
   })
 

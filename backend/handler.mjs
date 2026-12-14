@@ -6,12 +6,13 @@ const MAX_INPUT_LENGTH = 4000
 const GENERIC_ERROR = 'No se pudo generar. Intenta de nuevo.'
 const bedrock = new BedrockRuntimeClient({ region: REGION })
 
-const SYSTEM_PROMPT = `Eres un asistente de QA. Responde exclusivamente con un objeto JSON válido, sin Markdown, fences ni texto antes o después. Incluye exactamente estos campos: title, severity, environment (browser, url, os), steps (arreglo), expected, actual, missing_info (arreglo), playwright_test.
-No inventes hechos ni datos de entorno. Si falta información, escribe "No especificado" en los campos de entorno y describe el dato faltante en missing_info. severity debe ser Low, Medium, High o Critical.
-Genera un test Playwright TypeScript de máximo 40 líneas que falle mientras el bug descrito exista y pase cuando se corrija. Incluye siempre al menos un expect(. Prefiere selectores semánticos getByRole, getByLabel o getByTestId; no uses XPath, selectores CSS frágiles, waitForTimeout, Math.random ni Date.now. Usa await en acciones asíncronas.
-El modo UI prueba la interfaz con Playwright. Si el modo es API, usa el fixture request de Playwright dentro de test('...', async ({ request }) => { ... }); no uses page ni crees un cliente request aparte.`
+const SYSTEM_PROMPT = `You are a QA assistant. Respond with a single valid JSON object only, without Markdown, fences, or any text before or after. Include exactly these fields: title, severity, environment (browser, url, os), steps (array), expected, actual, missing_info (array), playwright_test.
+Write the title, steps, expected, actual, and missing_info in English. Do not invent facts or environment details. If information is missing, use "Not specified" for environment fields and describe the missing detail in missing_info. severity must be Low, Medium, High, or Critical.
+If the input is a pasted ticket or bug report, extract the relevant bug details and ignore ticket metadata. Use any additional context provided by the user (application URL, environment, browser or device, error message) when it is relevant.
+Generate a Playwright TypeScript test of at most 40 lines that fails while the described bug exists and passes once it is fixed. Always include at least one expect(. Prefer semantic selectors getByRole, getByLabel, or getByTestId; do not use XPath, fragile CSS selectors, waitForTimeout, Math.random, or Date.now. Use await for asynchronous actions.
+UI mode tests the interface with Playwright. If the mode is API, use Playwright's request fixture inside test('...', async ({ request }) => { ... }); do not use page or create a separate request client.`
 
-const RETRY_PROMPT = 'La respuesta anterior no era un objeto JSON válido con todos los campos requeridos y tipos correctos. Corrígela y devuelve únicamente el objeto JSON, sin fences ni explicaciones.'
+const RETRY_PROMPT = 'The previous response was not a valid JSON object with all required fields and correct types. Correct it and return only the JSON object, without fences or explanations.'
 
 class InvalidModelResponseError extends Error {
   constructor(message) {
@@ -76,7 +77,7 @@ export function parseModelResponse(text) {
 async function invokeModel({ input, mode, previousResponse, attempt = 0 }) {
   const messages = [{
     role: 'user',
-    content: [{ text: `Modo: ${mode}\nDescripción del bug:\n${input}` }],
+    content: [{ text: `Mode: ${mode}\nBug description:\n${input}` }],
   }]
 
   if (attempt > 0) {

@@ -1,450 +1,437 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
 import JSZip from 'jszip'
+import { AdditionalContextSection } from './components/AdditionalContextSection'
+import { BugDescriptionForm } from './components/BugDescriptionForm'
+import { ExampleScenarios } from './components/ExampleScenarios'
+import { GenerateTestButton } from './components/GenerateTestButton'
+import { GenerationProgress } from './components/GenerationProgress'
+import { HeroSection } from './components/HeroSection'
+import { InputMethodSelector } from './components/InputMethodSelector'
+import { ResultView } from './components/ResultView'
+import { SectionIntro } from './components/SectionIntro'
+import { TestModeSelector } from './components/TestModeSelector'
+import { AlertCircleIcon, CheckCircleIcon } from './components/icons'
+import { examples } from './data/examples'
+import {
+  buildRequestInput,
+  EMPTY_CONTEXT,
+  isValidHttpUrl,
+  MAX_INPUT_LENGTH,
+} from './lib/request'
+import {
+  formatEnvironmentValue,
+  getReadiness,
+  isBugResult,
+  modeLabel,
+  scriptFilename,
+  translateCheckName,
+} from './lib/result'
+import type {
+  AdditionalContext,
+  BugResult,
+  ExampleScenario,
+  InputMethod,
+  TestMode,
+} from './types'
 
-type Severity = 'Low' | 'Medium' | 'High' | 'Critical'
-type Result = {
-  title: string
-  severity: Severity
-  environment: { browser: string; url: string; os: string }
-  steps: string[]
-  expected: string
-  actual: string
-  missing_info: string[]
-  playwright_test: string
-  quality_gate: {
-    passed: number
-    total: number
-    checks: { name: string; ok: boolean }[]
+function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+function scrollBehavior(): ScrollBehavior {
+  return prefersReducedMotion() ? 'auto' : 'smooth'
+}
+
+async function copyText(text: string) {
+  if (navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(text)
+    return
   }
+
+  const textarea = document.createElement('textarea')
+  textarea.value = text
+  textarea.setAttribute('readonly', '')
+  textarea.style.position = 'fixed'
+  textarea.style.opacity = '0'
+  document.body.append(textarea)
+  textarea.select()
+  const copied = document.execCommand('copy')
+  textarea.remove()
+
+  if (!copied) throw new Error('Copy failed')
 }
 
-type ResultTab = 'report' | 'test' | 'questions'
-type TestMode = 'ui' | 'api'
+function downloadBlob(blob: Blob, filename: string) {
+  const objectUrl = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = objectUrl
+  link.download = filename
+  document.body.append(link)
+  link.click()
+  link.remove()
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
+}
 
-const examples: { title: string; description?: string; input: string; mode: TestMode }[] = [
-  {
-    title: 'Carrito negativo',
-    description: 'El total cae por debajo de cero al quitar un artículo.',
-    input: 'Al quitar un artículo con descuento, el total del carrito pasa a ser negativo. Esperaba que el total no bajara de cero.',
-    mode: 'ui',
-  },
-  {
-    title: 'POST /users devuelve 500',
-    description: 'Un correo existente debe responder con 409 Conflict.',
-    input: 'POST /users devuelve 500 cuando el correo ya existe. Esperaba 409 Conflict y un mensaje que indique que el usuario ya existe.',
-    mode: 'api',
-  },
-  {
-    title: 'Guardar no responde en móvil',
-    input: 'En móvil, al dejar vacío el campo obligatorio y pulsar Guardar, el botón no responde. Esperaba ver un mensaje de validación junto al campo.',
-    mode: 'ui',
-  },
-]
-
-function ModeIcon({ mode }: { mode: TestMode }) {
-  return mode === 'ui' ? (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-5 w-5">
-      <rect x="3" y="4" width="18" height="13" rx="2" />
-      <path d="M8 21h8M12 17v4" />
-    </svg>
-  ) : (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-5 w-5">
-      <circle cx="5" cy="6" r="2" /><circle cx="19" cy="18" r="2" /><circle cx="19" cy="6" r="2" />
-      <path d="M7 6h5a3 3 0 0 1 3 3v6a3 3 0 0 0 3 3M15 6h2" />
-    </svg>
+function buildReport(result: BugResult, mode: TestMode) {
+  const readiness = getReadiness(result)
+  const checkLines = result.quality_gate.checks.map(
+    (check) => `- [${check.ok ? 'x' : ' '}] ${translateCheckName(check.name)}`,
   )
-}
 
-function highlightTest(code: string) {
-  const tokenPattern = /(\b(?:test|async|await|expect|const|let|import|from)\b|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)/g
-
-  return code.split(tokenPattern).map((token, index) => {
-    if (/^(test|async|await|expect|const|let|import|from)$/.test(token)) {
-      return <span className="text-violet-300" key={index}>{token}</span>
-    }
-    if (/^("|'|`)/.test(token)) {
-      return <span className="text-emerald-300" key={index}>{token}</span>
-    }
-    return token
-  })
-}
-
-function isResult(value: unknown): value is Result {
-  if (!value || typeof value !== 'object') return false
-  const data = value as Partial<Result>
-  const environment = data.environment
-  const gate = data.quality_gate
-
-  return typeof data.title === 'string'
-    && ['Low', 'Medium', 'High', 'Critical'].includes(data.severity ?? '')
-    && !!environment
-    && ['browser', 'url', 'os'].every((key) => typeof environment[key as keyof typeof environment] === 'string')
-    && Array.isArray(data.steps)
-    && data.steps.every((step) => typeof step === 'string')
-    && typeof data.expected === 'string'
-    && typeof data.actual === 'string'
-    && Array.isArray(data.missing_info)
-    && typeof data.playwright_test === 'string'
-    && !!gate
-    && typeof gate.passed === 'number'
-    && typeof gate.total === 'number'
-    && Array.isArray(gate.checks)
-    && gate.checks.every((check) => typeof check.name === 'string' && typeof check.ok === 'boolean')
+  return [
+    `# ${result.title}`,
+    '',
+    `**Severity:** ${result.severity}`,
+    `**Testing type:** ${modeLabel(mode)}`,
+    `**Browser:** ${formatEnvironmentValue(result.environment.browser)}`,
+    `**URL:** ${formatEnvironmentValue(result.environment.url)}`,
+    `**Operating system:** ${formatEnvironmentValue(result.environment.os)}`,
+    '',
+    '## Reproduction steps',
+    ...result.steps.map((step, index) => `${index + 1}. ${step}`),
+    '',
+    '## Expected behavior',
+    result.expected,
+    '',
+    '## Actual behavior',
+    result.actual,
+    '',
+    '## Missing information',
+    ...(result.missing_info.length > 0
+      ? result.missing_info.map((item) => `- ${item}`)
+      : ['- None reported']),
+    '',
+    '## Quality Gate',
+    `${result.quality_gate.passed}/${result.quality_gate.total} blocking checks passed.`,
+    ...checkLines,
+    '',
+    '## Test readiness',
+    readiness.label,
+    ...readiness.reasons.map((reason) => `- ${reason}`),
+    '',
+    '> The generated script has not been executed by Bug-to-Test.',
+    '',
+  ].join('\n')
 }
 
 function App() {
-  const [input, setInput] = useState('')
-  const [result, setResult] = useState<Result | null>(null)
-  const [activeTab, setActiveTab] = useState<ResultTab>('report')
-  const [showQualityChecks, setShowQualityChecks] = useState(false)
   const [mode, setMode] = useState<TestMode>('ui')
+  const [inputMethod, setInputMethod] = useState<InputMethod>('description')
+  const [drafts, setDrafts] = useState<Record<InputMethod, string>>({ description: '', ticket: '' })
+  const [context, setContext] = useState<AdditionalContext>(EMPTY_CONTEXT)
+  const [contextOpen, setContextOpen] = useState(false)
+  const [result, setResult] = useState<BugResult | null>(null)
+  const [resultMode, setResultMode] = useState<TestMode>('ui')
   const [isLoading, setIsLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
+  const [urlError, setUrlError] = useState('')
   const [feedback, setFeedback] = useState('')
 
-  async function generate() {
+  const input = drafts[inputMethod]
+  const requestInput = buildRequestInput(inputMethod, input, context)
+
+  useEffect(() => {
+    if (!feedback) return
+    const timer = window.setTimeout(() => setFeedback(''), 4500)
+    return () => window.clearTimeout(timer)
+  }, [feedback])
+
+  useEffect(() => {
+    if (!result) return
+    const heading = document.getElementById('result-title')
+    if (!heading) return
+    heading.focus({ preventScroll: true })
+    heading.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
+  }, [result])
+
+  function handleModeChange(nextMode: TestMode) {
+    setMode(nextMode)
     setErrorMessage('')
-    setFeedback('')
+  }
+
+  function handleInputMethodChange(nextMethod: InputMethod) {
+    setInputMethod(nextMethod)
+    setErrorMessage('')
+  }
+
+  function handleInputChange(value: string) {
+    setDrafts((previous) => ({ ...previous, [inputMethod]: value }))
+    setErrorMessage('')
+  }
+
+  function handleContextChange(field: keyof AdditionalContext, value: string) {
+    setContext((previous) => ({ ...previous, [field]: value }))
+    if (field === 'appUrl') setUrlError('')
+    setErrorMessage('')
+  }
+
+  function handleSelectExample(example: ExampleScenario) {
+    setMode(example.mode)
+    setInputMethod('description')
+    setDrafts((previous) => ({ ...previous, description: example.input }))
     setResult(null)
+    setErrorMessage('')
+    setUrlError('')
+    setFeedback(`"${example.title}" example loaded. Review it, then generate.`)
+    window.requestAnimationFrame(() => document.getElementById('bug-input')?.focus())
+  }
+
+  async function handleGenerate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (isLoading) return
+
+    setErrorMessage('')
+    setUrlError('')
+    setFeedback('')
 
     if (!input.trim()) {
-      setErrorMessage('Escribe una descripción del bug antes de generar.')
+      setErrorMessage(
+        inputMethod === 'ticket'
+          ? 'Paste a ticket or bug report before generating.'
+          : 'Describe the bug before generating.',
+      )
+      document.getElementById('bug-input')?.focus()
       return
     }
-    if (input.length > 4000) {
-      setErrorMessage('La descripción no puede superar los 4000 caracteres.')
+
+    if (context.appUrl.trim() && !isValidHttpUrl(context.appUrl.trim())) {
+      setUrlError('Enter a valid URL starting with http:// or https://.')
+      setContextOpen(true)
+      window.requestAnimationFrame(() => document.getElementById('context-url')?.focus())
+      return
+    }
+
+    if (requestInput.length > MAX_INPUT_LENGTH) {
+      setErrorMessage(
+        `The description plus additional context is ${requestInput.length.toLocaleString('en-US')} characters. Shorten it to ${MAX_INPUT_LENGTH.toLocaleString('en-US')} or fewer.`,
+      )
       return
     }
 
     const apiUrl = import.meta.env.VITE_API_URL?.replace(/\/$/, '')
     if (!apiUrl) {
-      setErrorMessage('La API aún no está configurada. Intenta de nuevo más tarde.')
+      setErrorMessage('The generation service is not configured for this deployment. Set VITE_API_URL and reload.')
       return
     }
 
     setIsLoading(true)
+    setResult(null)
+
     try {
       const response = await fetch(`${apiUrl}/generate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ input, mode }),
+        body: JSON.stringify({ input: requestInput, mode }),
       })
       const data: unknown = await response.json().catch(() => null)
 
       if (!response.ok) {
-        setErrorMessage(response.status === 400
-          ? 'Entrada inválida. Revisa la descripción e inténtalo de nuevo.'
-          : 'No se pudo generar. Intenta de nuevo.')
+        if (response.status === 400) {
+          setErrorMessage('The request was rejected. Check the description and try again.')
+        } else if (response.status >= 500) {
+          setErrorMessage('Generation failed. Please try again.')
+        } else {
+          setErrorMessage('The generation service returned an error. Please try again.')
+        }
         return
       }
 
-      if (isResult(data)) {
-        setResult(data)
-        setActiveTab('report')
-        setShowQualityChecks(false)
+      if (!isBugResult(data)) {
+        setErrorMessage('The service returned an unexpected response. Please try again.')
         return
       }
 
-      setErrorMessage('La API devolvió una respuesta inesperada. Intenta de nuevo.')
+      setResult(data)
+      setResultMode(mode)
     } catch {
-      setErrorMessage('No se pudo conectar con el servicio. Revisa tu conexión e inténtalo de nuevo.')
+      setErrorMessage('Could not reach the generation service. Check your connection and try again.')
     } finally {
       setIsLoading(false)
     }
   }
 
-  async function copyTest() {
+  async function handleCopyScript() {
     if (!result) return
     try {
-      await navigator.clipboard.writeText(result.playwright_test)
-      setFeedback('Test copiado al portapapeles.')
+      await copyText(result.playwright_test)
       setErrorMessage('')
+      setFeedback('Playwright script copied to clipboard.')
     } catch {
-      setErrorMessage('No se pudo copiar el test. Selecciónalo y cópialo manualmente.')
+      setErrorMessage('Could not copy to the clipboard. Select the code and copy it manually.')
     }
   }
 
-  async function downloadZip() {
+  function handleDownloadScript() {
+    if (!result) return
+    downloadBlob(
+      new Blob([result.playwright_test], { type: 'text/plain;charset=utf-8' }),
+      scriptFilename(resultMode),
+    )
+    setFeedback(`${scriptFilename(resultMode)} downloaded.`)
+  }
+
+  async function handleDownloadZip() {
     if (!result) return
     setErrorMessage('')
-    setFeedback('')
+
     try {
-    const report = [
-      `# ${result.title}`,
-      '',
-      `**Severidad:** ${result.severity}`,
-      `**Navegador:** ${result.environment.browser}`,
-      `**URL:** ${result.environment.url}`,
-      `**Sistema operativo:** ${result.environment.os}`,
-      '',
-      '## Pasos para reproducir',
-      ...result.steps.map((step, index) => `${index + 1}. ${step}`),
-      '',
-      '## Resultado esperado',
-      result.expected,
-      '',
-      '## Resultado actual',
-      result.actual,
-      '',
-      '## Información pendiente',
-      ...(result.missing_info.length ? result.missing_info.map((item) => `- ${item}`) : ['- Ninguna']),
-      '',
-    ].join('\n')
-
-    const zip = new JSZip()
-    zip.file('bug-report.md', report)
-    zip.file('repro.spec.ts', result.playwright_test)
-
-    const blob = await zip.generateAsync({ type: 'blob' })
-    const objectUrl = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = objectUrl
-    link.download = 'bug-to-test.zip'
-    document.body.append(link)
-    link.click()
-    link.remove()
-    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
-      setFeedback('ZIP descargado.')
+      const zip = new JSZip()
+      zip.file('bug-report.md', buildReport(result, resultMode))
+      zip.file('repro.spec.ts', result.playwright_test)
+      const blob = await zip.generateAsync({ type: 'blob' })
+      downloadBlob(blob, 'bug-to-test.zip')
+      setFeedback('ZIP downloaded.')
     } catch {
-      setErrorMessage('No se pudo crear el ZIP. Intenta de nuevo.')
+      setErrorMessage('Could not create the ZIP. Please try again.')
     }
   }
 
-  const severityClasses: Record<Severity, string> = {
-    Low: 'bg-emerald-100 text-emerald-800',
-    Medium: 'bg-amber-100 text-amber-800',
-    High: 'bg-orange-100 text-orange-800',
-    Critical: 'bg-rose-100 text-rose-800',
+  function handleAddDetails() {
+    setFeedback('')
+    setContextOpen(true)
+    window.requestAnimationFrame(() => {
+      const field = document.getElementById('context-url')
+      field?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' })
+      window.setTimeout(() => field?.focus({ preventScroll: true }), 250)
+    })
   }
 
-  const tabs: { id: ResultTab; label: string }[] = [
-    { id: 'report', label: 'Reporte' },
-    { id: 'test', label: 'Test' },
-    { id: 'questions', label: 'Preguntas pendientes' },
-  ]
+  function handleEditDetails() {
+    setErrorMessage('')
+    document.getElementById('workspace')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
+    window.setTimeout(() => document.getElementById('bug-input')?.focus({ preventScroll: true }), 250)
+  }
 
   return (
-    <main aria-busy={isLoading} className="app-shell mx-auto flex min-h-screen max-w-6xl flex-col gap-8 px-4 py-8 text-slate-900 sm:px-6 sm:py-12">
-      <header className="hero-panel">
-        <div className="flex flex-wrap items-start justify-between gap-6">
-          <div className="max-w-3xl">
-            <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-violet-700"><span className="brand-mark" aria-hidden="true">B</span> Bug-to-Test</p>
-            <h1 className="mt-5 max-w-3xl text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl">El bug nace con un test ejecutable.</h1>
-            <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">Describe el problema y obtén pasos reproducibles, comportamiento esperado y un test automatizado listo para revisar.</p>
-          </div>
-          <span className="hero-spark" aria-hidden="true">&lt;/&gt;</span>
+    <div className="flex min-h-screen flex-col bg-canvas text-ink">
+      <header className="border-b border-line bg-white/85">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+          <a href="#" aria-label="Bug-to-Test home" className="flex items-center gap-2.5 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand">
+            <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand text-sm font-bold text-white">B</span>
+            <span className="text-sm font-semibold tracking-tight text-ink">Bug-to-Test</span>
+          </a>
+          <span className="inline-flex items-center gap-2 text-xs font-medium text-muted">
+            <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
+            AI-powered QA assistant
+          </span>
         </div>
-        <ul className="mt-6 flex flex-wrap gap-2" aria-label="Capacidades">
-          <li className="capability-pill">Playwright</li><li className="capability-pill">REST API</li><li className="capability-pill">Análisis con IA</li>
-        </ul>
       </header>
 
-      <section className="input-panel">
-        <div>
-          <p className="section-kicker">01 · Configura la prueba</p>
-          <h2 className="section-title">¿Qué quieres probar?</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-600">Elige el tipo de test. Puedes cambiarlo cuando quieras.</p>
-        </div>
-        <div className="mt-5 grid gap-3 sm:grid-cols-2" role="group" aria-label="Modo de prueba">
-          {([
-            { id: 'ui' as const, title: 'Interfaz web', description: 'Reproduce interacciones en el navegador.', tech: 'Playwright' },
-            { id: 'api' as const, title: 'API', description: 'Valida respuestas y comportamiento HTTP.', tech: 'Playwright API' },
-          ]).map((option) => (
-            <button key={option.id} type="button" aria-pressed={mode === option.id} className={`mode-card ${mode === option.id ? 'mode-card-selected' : ''}`} onClick={() => setMode(option.id)}>
-              <span className="mode-icon"><ModeIcon mode={option.id} /></span>
-              <span className="min-w-0 flex-1 text-left">
-                <span className="block font-semibold text-slate-900">{option.title}</span>
-                <span className="mt-1 block text-sm leading-5 text-slate-600">{option.description}</span>
-                <span className="mt-3 inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">{option.tech}</span>
-              </span>
-              <span className={`selection-dot ${mode === option.id ? 'selection-dot-active' : ''}`} aria-hidden="true" />
-            </button>
-          ))}
-        </div>
+      <main className="flex-1">
+        <HeroSection />
 
-        <div className="mt-5">
-          <p className="section-kicker">02 · Escenarios de ejemplo</p>
-          <div className="mt-3 grid gap-2 sm:grid-cols-3">
-            {examples.map((example) => (
-              <button
-                type="button"
-                key={example.title}
-                className="example-card"
-                onClick={() => {
-                  setInput(example.input)
-                  setMode(example.mode)
-                  setErrorMessage('')
-                }}
-              >
-                <span className="block text-sm font-semibold text-slate-900">{example.title}</span>
-                <span className="mt-1 block text-xs leading-5 text-slate-600">{example.description ?? 'Completa el formulario con este escenario.'}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <label htmlFor="bug-input" className="mt-6 block font-semibold text-slate-900">Describe el bug</label>
-        <textarea
-          id="bug-input"
-          maxLength={4000}
-          aria-describedby="bug-input-hint bug-input-count"
-          className="bug-textarea mt-3 min-h-40 w-full rounded-xl border border-slate-300 p-4 outline-none focus-visible:ring-2 focus-visible:ring-violet-600"
-          placeholder="¿Qué ocurrió y qué esperabas que ocurriera?"
-          value={input}
-          onChange={(event) => {
-            setInput(event.target.value)
-            setErrorMessage('')
-          }}
-        />
-        <div className="mt-2 flex flex-wrap justify-between gap-2 text-sm text-slate-600">
-          <span id="bug-input-hint">Incluye lo que ocurrió y lo que esperabas.</span>
-          <span id="bug-input-count" aria-live="polite">{input.length}/4000</span>
-        </div>
-        <button
-          type="button"
-          disabled={isLoading || !input.trim()}
-          className="primary-button mt-4 rounded-xl px-5 py-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
-          onClick={generate}
+        <section
+          id="workspace"
+          aria-label="Test generator"
+          className="mx-auto mt-8 max-w-5xl scroll-mt-6 px-4 sm:px-6"
         >
-          {isLoading ? 'Generando…' : 'Generar'}
-        </button>
-        {isLoading && <p role="status" className="mt-3 flex items-center gap-2 text-sm font-medium text-violet-800"><span className="loading-indicator" aria-hidden="true" />Generando reporte y test…</p>}
-        {errorMessage && <p id="request-error" role="alert" className="mt-3 rounded-lg bg-rose-50 p-3 text-sm font-medium text-rose-900">{errorMessage}</p>}
-        {feedback && <p aria-live="polite" className="mt-3 text-sm text-emerald-800">{feedback}</p>}
-      </section>
-
-      {result && (
-        <section className="result-panel overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-7">
-            <div>
-              <p className="section-kicker">Resultado generado</p>
-              <p className="mt-1 text-sm text-slate-600">Revisa el reporte y el código antes de ejecutarlo.</p>
-            </div>
-            <span className="readiness-badge"><span className="readiness-dot" />Borrador · no ejecutado</span>
-          </div>
-          <div className="flex gap-2 overflow-x-auto border-b border-slate-200 px-4 pt-3" role="tablist" aria-label="Resultado generado">
-            {tabs.map((tab) => (
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === tab.id}
-                tabIndex={activeTab === tab.id ? 0 : -1}
-                aria-controls={`panel-${tab.id}`}
-                id={`tab-${tab.id}`}
-                key={tab.id}
-                className={`whitespace-nowrap border-b-2 px-3 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-violet-700 ${activeTab === tab.id ? 'border-violet-700 text-violet-800' : 'border-transparent text-slate-500 hover:text-slate-900'}`}
-                onClick={() => setActiveTab(tab.id)}
-                onKeyDown={(event) => {
-                  if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
-                  event.preventDefault()
-                  const direction = event.key === 'ArrowRight' ? 1 : -1
-                  const currentIndex = tabs.findIndex((item) => item.id === tab.id)
-                  const nextTab = tabs[(currentIndex + direction + tabs.length) % tabs.length]
-                  setActiveTab(nextTab.id)
-                  document.getElementById(`tab-${nextTab.id}`)?.focus()
-                }}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          {activeTab === 'report' && (
-            <div role="tabpanel" id="panel-report" aria-labelledby="tab-report" className="grid gap-4 p-6">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <h2 className="text-2xl font-bold">{result.title}</h2>
-                <span className={`rounded-full px-3 py-1 text-sm font-semibold ${severityClasses[result.severity] ?? 'bg-slate-100 text-slate-700'}`}>
-                  {result.severity}
-                </span>
+          <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
+            <form onSubmit={handleGenerate} noValidate>
+              <div className="p-5 sm:p-7">
+                <SectionIntro
+                  step="01"
+                  title="Choose your test type"
+                  description="Pick the target you want the generated test to exercise. You can change it at any time."
+                />
+                <TestModeSelector mode={mode} onChange={handleModeChange} />
               </div>
-              <div className="grid gap-3 sm:grid-cols-3">
-                {Object.entries(result.environment ?? {}).map(([key, value]) => (
-                  <div className="rounded-xl bg-slate-50 p-4" key={key}>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{key}</p>
-                    <p className="mt-1 break-words">{value || 'No especificado'}</p>
+
+              <div className="border-t border-line p-5 sm:p-7">
+                <SectionIntro
+                  step="02"
+                  title="Describe the issue"
+                  description="Start with a bug description or paste an existing ticket. Natural language is enough."
+                />
+                <ExampleScenarios examples={examples} onSelect={handleSelectExample} />
+
+                <div className="mt-6">
+                  <InputMethodSelector method={inputMethod} onChange={handleInputMethodChange} />
+                  <BugDescriptionForm
+                    method={inputMethod}
+                    value={input}
+                    totalLength={requestInput.length}
+                    onChange={handleInputChange}
+                  />
+                </div>
+
+                <AdditionalContextSection
+                  open={contextOpen}
+                  context={context}
+                  urlError={urlError}
+                  onToggle={() => setContextOpen((open) => !open)}
+                  onChange={handleContextChange}
+                />
+              </div>
+
+              <div className="border-t border-line bg-slate-50/70 p-5 sm:p-7">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="max-w-xl">
+                    <GenerateTestButton isLoading={isLoading} />
+                    <p id="generate-hint" className="mt-2 text-sm leading-6 text-muted">
+                      You&apos;ll get a structured bug report, reproduction steps, a Playwright script, and a
+                      deterministic Quality Gate result. The script is a draft until you run it.
+                    </p>
                   </div>
-                ))}
-              </div>
-              <div className="rounded-xl border border-slate-200 p-4">
-                <h3 className="font-semibold">Pasos para reproducir</h3>
-                <ol className="mt-2 list-inside list-decimal space-y-1 text-slate-700">
-                  {result.steps.map((step, index) => <li key={`${index}-${step}`}>{step}</li>)}
-                </ol>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-xl bg-emerald-50 p-4">
-                  <h3 className="font-semibold text-emerald-900">Esperado</h3>
-                  <p className="mt-2 text-emerald-950">{result.expected}</p>
+                  <p className="text-xs leading-5 text-muted sm:max-w-44">
+                    No source code, existing tests, or API docs required.
+                  </p>
                 </div>
-                <div className="rounded-xl bg-rose-50 p-4">
-                  <h3 className="font-semibold text-rose-900">Actual</h3>
-                  <p className="mt-2 text-rose-950">{result.actual}</p>
-                </div>
-              </div>
-            </div>
-          )}
 
-          {activeTab === 'test' && (
-            <div role="tabpanel" id="panel-test" aria-labelledby="tab-test" className="p-6">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <h2 className="text-lg font-semibold">Prueba Playwright</h2>
-                  <p className="mt-1 text-sm text-slate-500">Código generado; revisa los datos y ejecútalo en tu proyecto.</p>
-                </div>
-                <button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-violet-700" onClick={copyTest}>
-                  Copiar test
-                </button>
-              </div>
-              <div className="code-window mt-4 overflow-hidden rounded-xl">
-                <div className="flex items-center justify-between border-b border-white/10 px-4 py-3 text-xs text-slate-300"><span>repro.spec.ts</span><span>TypeScript · Playwright</span></div>
-                <pre className="overflow-x-auto p-5 text-sm leading-6 text-slate-100"><code>{highlightTest(result.playwright_test)}</code></pre>
-              </div>
-            </div>
-          )}
+                {errorMessage && (
+                  <div
+                    id="request-error"
+                    role="alert"
+                    className="mt-4 flex gap-2 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-900"
+                  >
+                    <AlertCircleIcon className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
+                    <p>{errorMessage}</p>
+                  </div>
+                )}
 
-          {activeTab === 'questions' && (
-            <div role="tabpanel" id="panel-questions" aria-labelledby="tab-questions" className="p-6">
-              <h2 className="text-lg font-semibold">Preguntas pendientes</h2>
-              {result.missing_info?.length ? (
-                <ul className="mt-3 list-inside list-disc space-y-2 text-slate-700">
-                  {result.missing_info.map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}
-                </ul>
-              ) : <p className="mt-3 text-slate-600">No se señalaron datos faltantes.</p>}
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 p-5">
-            <button
-              type="button"
-              aria-expanded={showQualityChecks}
-              aria-controls="quality-gate-checks"
-              className={`rounded-full px-4 py-2 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 ${result.quality_gate?.passed === result.quality_gate?.total ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}`}
-              onClick={() => setShowQualityChecks((visible) => !visible)}
-            >
-              Quality Gate: {result.quality_gate?.passed ?? 0}/{result.quality_gate?.total ?? 0}
-            </button>
-            {showQualityChecks && (
-              <ul id="quality-gate-checks" className="mt-3 grid gap-2 sm:grid-cols-2">
-                {(result.quality_gate?.checks ?? []).map((check, index) => (
-                  <li key={`${index}-${check.name}`} className="flex items-start gap-2 rounded-lg bg-slate-50 p-3 text-sm">
-                    <span aria-hidden="true" className={check.ok ? 'font-bold text-emerald-700' : 'font-bold text-rose-700'}>{check.ok ? '✓' : '✗'}</span>
-                    <span>{check.name}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <button
-              type="button"
-              className="rounded-xl border border-slate-300 px-4 py-2 font-semibold hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-violet-700"
-              onClick={downloadZip}
-            >
-              Descargar .zip
-            </button>
+                {isLoading && <GenerationProgress />}
+              </div>
+            </form>
           </div>
+          <p className="mt-3 px-1 text-xs leading-5 text-muted">
+            OpenAPI spec import is not supported by the current generation API. Paste the relevant operation
+            details in the description instead.
+          </p>
         </section>
-      )}
 
-    </main>
+        {result && (
+          <ResultView
+            result={result}
+            mode={resultMode}
+            onEdit={handleEditDetails}
+            onCopyScript={handleCopyScript}
+            onDownloadScript={handleDownloadScript}
+            onDownloadZip={handleDownloadZip}
+            onAddDetails={handleAddDetails}
+          />
+        )}
+      </main>
+
+      <footer className="mt-16 border-t border-line">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p>Bug-to-Test · From bug report to executable test.</p>
+          <p>Generated scripts are drafts. Review them before running.</p>
+        </div>
+      </footer>
+
+      {feedback && (
+        <div
+          role="status"
+          aria-atomic="true"
+          className="toast-enter fixed bottom-5 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-lg border border-emerald-200 bg-white px-4 py-3 text-sm font-medium text-emerald-900 shadow-lg"
+        >
+          <span className="flex items-center gap-2">
+            <CheckCircleIcon className="h-4 w-4 shrink-0 text-success" />
+            {feedback}
+          </span>
+        </div>
+      )}
+    </div>
   )
 }
 

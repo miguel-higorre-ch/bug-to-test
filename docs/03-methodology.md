@@ -8,7 +8,7 @@ Cada slice debe completar UI → Lambda → Bedrock y desplegarse en la URL púb
 
 - Trunk-based: rama principal, cambios pequeños y frecuentes, deploy continuo al integrar.
 - Commits en inglés con Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).
-- Especificaciones, UI y mensajes al usuario en español.
+- Documentación en español; UI y mensajes al usuario en inglés desde el rediseño de `docs/improvements/web-ui-improvements.md`.
 - Actualizar `docs/STATE.md` y `docs/05-tasks.md` al cerrar cada tarea; no dejar trabajo completado sin commit.
 
 ## Definition of Done
@@ -22,7 +22,7 @@ Cada slice debe completar UI → Lambda → Bedrock y desplegarse en la URL púb
 ## Pruebas
 
 - Vitest: reglas individuales y agregación del Quality Gate; parseo JSON válido, fenced, inválido y reintento.
-- Playwright smoke E2E contra `BASE_URL`: carga, ejemplo, generación/carga, tabs, badge y error de red.
+- Playwright smoke E2E contra `BASE_URL`: carga, ejemplo, carga de estado, secciones del resultado, readiness, copiar/descargar, URL inválida, ticket/contexto y error de red.
 - Manual en URL pública: tres ejemplos, revisión del test y descarga del ZIP.
 - Sintaxis de tests generados: `tsc --noEmit` o `npx playwright test --list`.
 

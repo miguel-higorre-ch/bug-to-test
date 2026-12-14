@@ -1,12 +1,11 @@
 # STATE: Bug-to-Test
-Última actualización: 2026-12-14 19:20 BOT por Codex
+Última actualización: 2026-12-14 19:40 BOT por OpenCode
 
 ## Resumen
-Backend Node.js 20 y los seis slices de UI implementados: resultado estructurado, Quality Gate, ejemplos, modo, ZIP local y UX accesible.
-17 pruebas Vitest y 4 pruebas Playwright locales pasan; `docs/TEST-REPORT.md` registra cobertura y bloqueos. `docs/DEPLOY.md` contiene la guía manual verificable. El despliegue AWS sigue pendiente por falta de sesión.
+Backend Node.js 20 y rediseño UI/UX completo implementados. 17 pruebas Vitest y 11 pruebas Playwright pasan; `npm run build`, `npm run lint` y la verificación responsive local están verdes. `docs/TEST-REPORT.md` registra cobertura y bloqueos. `docs/DEPLOY.md` contiene la guía manual verificable. El despliegue AWS sigue pendiente por falta de sesión.
 
 ## Hito actual
-Guía de despliegue lista; pendiente crear recursos AWS y verificar la demo pública.
+Rediseño profesional aplicado y verificado en local; pendiente crear recursos AWS y verificar la demo pública.
 
 ## Hecho
 - Bootstrap de continuidad registrado en `01cb5dc`.
@@ -25,14 +24,19 @@ Guía de despliegue lista; pendiente crear recursos AWS y verificar la demo púb
 - Los seis commits de UI se publicaron en `origin/main` el 2026-12-14 a las 18:34 BOT.
 - Creada `docs/DEPLOY.md` con comprobaciones para Bedrock, Lambda/IAM, Amplify, seguridad, presupuesto y los tres ejemplos; README enlaza la guía.
 - La guía contempla que Node.js 20 ya está deprecated: la consola bloquea create/update, pero AWS CLI permite creación hasta la fecha global de bloqueo indicada por la política actual.
-- Playwright smoke: 4/4 pasan con Chromium contra Vite local; la generación usa una respuesta simulada. `BASE_URL` permite apuntar a la URL pública.
+- Playwright smoke: 11/11 pasan con Chromium contra Vite local; la generación usa una respuesta simulada. `BASE_URL` permite apuntar a la URL pública.
 - `npm test`: 17/17 pasan; el set cubre las cinco reglas del linter (la regla `await` es un aviso no puntuable), JSON válido, fences y reintento único.
 - Los tres ejemplos no se probaron contra Nova 2 Lite ni se validó sintaxis de tests generados: faltan Lambda Function URL y despliegue, por lo que no hay respuestas reales. Ver `docs/TEST-REPORT.md`.
-- Rediseño UI aplicado sobre el alcance existente: hero, selector UI/API en tarjetas, ejemplos visuales y estado explícito de borrador no ejecutado; `npm run build` pasó el 2026-12-14 a las 19:20 BOT.
-- Se conservan idioma español y contrato API. Ticket/OpenAPI y campos de contexto quedan fuera de esta implementación porque requieren ampliar y especificar el contrato backend.
+- Rediseño UI/UX completo aplicado desde `docs/improvements/web-ui-improvements.md`: hero, tarjetas UI/API, entrada por descripción o ticket, contexto opcional, ejemplos, progreso honesto y resultados por secciones.
+- UI en inglés; prompt de Bedrock y nombres de checks del Quality Gate en inglés; contrato de API y mensajes `400`/`500` sin cambios.
+- El contexto opcional (URL, entorno, navegador/dispositivo, error y notas) se compone dentro de `input`; OpenAPI no está soportado y la UI lo declara.
+- Resultados con Bug analysis, Expected vs actual, Reproduction steps, Test scenario, script con copiar/descargar, missing info con acción para añadir contexto, readiness derivado y Quality Gate.
+- Componentes reutilizables en `src/components`, utilidades en `src/lib` y datos de ejemplos en `src/data`; se eliminó `src/App.css` porque no se importaba.
+- `npm run build`, `npm test` (17/17), `npm run lint` y `npm run test:e2e` (11/11) pasan el 2026-12-14 a las 19:40 BOT.
+- Verificado sin overflow horizontal en 320, 390, 768 y 1440 px.
 
 ## En progreso
-- Slices 1–6: código en `origin/main`; esperan despliegue/verificación en Amplify con Lambda Function URL real.
+- UI/UX y pruebas locales completas; esperan despliegue/verificación en Amplify con Lambda Function URL real.
 
 ## SIGUIENTE PASO EXACTO
 Ejecutar `docs/DEPLOY.md`: validar Bedrock, crear rol IAM y Lambda Node.js 20 vía CLI, crear Function URL y Amplify, y registrar URLs públicas verificadas.
@@ -43,6 +47,7 @@ Ejecutar `docs/DEPLOY.md`: validar Bedrock, crear rol IAM y Lambda Node.js 20 v�
 - Despliegue AWS no ejecutado: recursos aún no existen y esta sesión no dispone de credenciales AWS.
 - Se confirmó push a `origin/main`; no fue posible desplegar mediante Amplify porque no hay sesión AWS autenticada ni recursos creados.
 - AWS marca Node.js 20 deprecated desde 2026-04-30; la consola ya no permite crear/actualizar con ese runtime. AWS CLI todavía permite crear hasta el bloqueo programado para 2027-07-29. Planificar migración tras el hackathon según `docs/DEPLOY.md`.
+- OpenAPI no se implementó: requiere que el backend obtenga y procese la especificación; añadirlo rompería el alcance del contrato actual. La UI lo comunica y permite pegar la operación como texto.
 
 ## Despliegue manual de Lambda (pendiente)
 
@@ -63,3 +68,4 @@ Seguir [docs/DEPLOY.md](DEPLOY.md). Resumen: `/backend` → `npm ci --omit=dev` 
 - 2026-12-14 18:44 BOT | Codex | Redactó guía manual de despliegue y verificación; añadió la ruta AWS CLI por deprecación de Node.js 20; AWS sigue sin sesión | Ejecutar `docs/DEPLOY.md` con Miguel y registrar URLs reales tras el despliegue.
 - 2026-12-14 18:58 BOT | Codex | Verificó 17/17 Vitest y 4/4 Playwright locales; añadió `e2e/smoke.spec.ts` y `docs/TEST-REPORT.md`; las respuestas reales del modelo no están disponibles sin Lambda URL | Desplegar según `docs/DEPLOY.md`, ejecutar los tres ejemplos y validar sintaxis y Quality Gate de cada respuesta real.
 - 2026-12-14 19:20 BOT | Codex | Aplicó el rediseño de interfaz acotado al flujo y API existentes; build verde; actualizó README | Desplegar UI en Amplify y revisar visualmente la URL pública cuando se creen los recursos AWS.
+- 2026-12-14 19:40 BOT | OpenCode | Aplicó el rediseño completo de `docs/improvements/web-ui-improvements.md`: UI y salida en inglés, entrada por descripción o ticket, contexto opcional compuesto en `input`, resultados por secciones, readiness y 11 E2E verdes; OpenAPI queda fuera de alcance | Desplegar según `docs/DEPLOY.md` y probar los tres ejemplos contra Bedrock.

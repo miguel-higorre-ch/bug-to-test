@@ -37,11 +37,20 @@ npm test
 npm run test:e2e
 ```
 
-El smoke E2E usa Playwright y requiere Vite activo en otra terminal (por defecto `http://127.0.0.1:4173`); puedes apuntarlo a otro entorno con `BASE_URL`. La API usa `MODEL_ID` en Lambda; no guardes secretos en archivos versionados.
+`npm run test:e2e` inicia Vite automáticamente en `http://127.0.0.1:4173` (salvo que se defina `BASE_URL`) e inyecta un `VITE_API_URL` ficticio; el spec intercepta `/generate` con una respuesta simulada y no llama a Bedrock. La API usa `MODEL_ID` en Lambda; no guardes secretos en archivos versionados.
 
 ## Interfaz
 
-La pantalla permite elegir pruebas de interfaz o API, cargar uno de los tres escenarios de ejemplo y describir el bug en lenguaje natural. El resultado muestra el reporte, el test generado y la información pendiente. El código se presenta como borrador y no se afirma que haya sido ejecutado.
+La UI está en inglés y sigue el brief de `docs/improvements/web-ui-improvements.md`. Permite:
+
+- Elegir entre pruebas de interfaz web y API con tarjetas seleccionables.
+- Describir el bug en lenguaje natural o pegar un ticket/reporte existente.
+- Añadir contexto opcional: URL de la aplicación, entorno, navegador/dispositivo, mensaje de error y notas técnicas. Estos datos se componen dentro de `input` sin cambiar el contrato de API.
+- Cargar tres escenarios de ejemplo sin ejecutar la generación automáticamente.
+- Ver el resultado por secciones: análisis del bug, esperado vs actual, pasos de reproducción, escenario de prueba, script con copiar/descargar, información faltante, readiness y Quality Gate.
+- Descargar un `.zip` local con `bug-report.md` y `repro.spec.ts`.
+
+La importación de especificaciones OpenAPI no está soportada por el backend actual; la UI lo indica y sugiere pegar los detalles de la operación. El script generado se presenta como borrador: la app no afirma que se haya ejecutado.
 
 Guía de despliegue manual: [docs/DEPLOY.md](docs/DEPLOY.md).
 
@@ -58,6 +67,6 @@ Los recursos de este proyecto están pendientes de creación.
 
 ## Ejemplos
 
-- Total del carrito negativo al quitar un artículo con descuento.
-- `POST /users` devuelve 500 en vez de 409 cuando el correo ya existe.
-- En móvil, el botón «Guardar» no responde con un campo requerido vacío.
+- **Shopping cart total:** el total no se recalcula al poner la cantidad en cero.
+- **Unexpected API error:** `GET /users` devuelve 500 cuando se espera 200.
+- **Mobile save button:** en móvil, «Save» no responde con el campo requerido vacío.

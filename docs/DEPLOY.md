@@ -133,8 +133,8 @@ El MVP genera el ZIP en el navegador; no crear bucket para esta entrega si falta
 ## 6. Verificación final en incógnito
 
 - [ ] Abrir la URL pública de Amplify en una ventana de incógnito y comprobar que carga sin consola/recursos faltantes.
-- [ ] Ejecutar los tres ejemplos precargados: carrito con total negativo (modo UI), `POST /users` que devuelve 500 en vez de 409 (modo API), y Guardar sin campo requerido en móvil (modo UI).
-- [ ] Para cada caso, comprobar reporte, test, `missing_info`, Quality Gate y ausencia de error. Confirmar que el modo API produce test con fixture `request`.
+- [ ] Ejecutar los tres ejemplos precargados: «Shopping cart total» (modo UI), «Unexpected API error» con `GET /users` que devuelve 500 (modo API) y «Mobile save button» (modo UI).
+- [ ] Para cada caso, comprobar las secciones del resultado, el script, `missing_info`, la readiness y el Quality Gate, sin errores en consola. Confirmar que el modo API produce un test con fixture `request`.
 - [ ] Descargar `bug-to-test.zip`; confirmar que contiene `bug-report.md` y `repro.spec.ts`.
 - [ ] Revisar diseño responsive en viewport móvil, límite 4000 caracteres, mensajes 400/500 y ausencia de secretos en la pantalla.
 - [ ] Anotar en `docs/STATE.md` URL pública de Amplify, Function URL, ID elegido de modelo y resultado de cada ejemplo. No anotar cuenta, ARN, claves o datos privados.

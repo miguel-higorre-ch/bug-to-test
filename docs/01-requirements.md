@@ -4,7 +4,7 @@
 
 ### RF-01 — Generar reporte y prueba (Must)
 
-**Dado** un bug válido y un modo UI o API, **cuando** el usuario pulsa «Generar», **entonces** el sistema envía `POST /generate` y presenta el resultado conforme al contrato de `00-fuente-de-verdad.md`.
+**Dado** un bug válido y un modo UI o API, **cuando** el usuario pulsa «Generate executable test», **entonces** el sistema envía `POST /generate` y presenta el resultado conforme al contrato de `00-fuente-de-verdad.md`.
 
 ### RF-02 — Validar la entrada (Must)
 
@@ -28,7 +28,11 @@
 
 ### RF-07 — Mostrar errores recuperables (Must)
 
-**Dado** un error de validación, red, Bedrock o generación, **cuando** falla una solicitud, **entonces** se muestra un mensaje claro en español y no se exponen detalles internos.
+**Dado** un error de validación, red, Bedrock o generación, **cuando** falla una solicitud, **entonces** se muestra un mensaje claro en inglés en la UI y no se exponen detalles internos. Los mensajes del contrato API (`400`, `500`) permanecen en español y la UI los traduce.
+
+### RF-08 — Entrada flexible y contexto opcional (Should)
+
+**Dado** que el usuario tiene un ticket pegado o datos de entorno, **cuando** los añade al formulario, **entonces** la UI los compone dentro de `input` y los envía al mismo `POST /generate`, sin ampliar el contrato. El contexto es opcional y nunca bloquea el flujo de descripción natural. La importación OpenAPI no está soportada por el contrato actual y la UI lo declara explícitamente.
 
 ## Requisitos no funcionales
 
@@ -50,3 +54,4 @@
 | RF-05 | Selector de ejemplos | E2E: cada botón rellena la entrada |
 | RF-06 | Descarga local del frontend | Verificar que el ZIP contiene `bug-report.md` y `repro.spec.ts` |
 | RF-07 | Manejadores de error UI/Lambda | Vitest para 400/500; E2E simula fallo de red |
+| RF-08 | Formulario de entrada y contexto opcional | E2E: ticket + URL + entorno llegan dentro de `input`; URL inválida se valida |

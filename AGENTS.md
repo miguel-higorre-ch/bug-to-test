@@ -65,7 +65,7 @@ Al terminar, actualizar `docs/STATE.md` y `docs/05-tasks.md`, y hacer commit. Nu
 
 - Código, nombres de identificadores/archivos y commits en inglés.
 - Commits con Conventional Commits.
-- Documentos y UI en español.
+- Documentos en español; UI en inglés (decisión registrada en `docs/improvements/web-ui-improvements.md`).
 - Preferir soluciones simples que funcionen sobre abstracciones innecesarias.
 
 ## Reglas duras

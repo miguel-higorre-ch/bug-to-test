@@ -6,6 +6,8 @@ Prompts listos para pegar en **Claude Code, Codex CLI, Gemini CLI, Kiro, Cursor*
 - Deadline: **11:59 PM BOT**. Congelar features a las **8:00 PM**.
 - Desarrollador: 1 persona (Miguel). Región AWS: `us-east-1`. Cuenta Free Tier.
 
+> Nota de vigencia: este playbook conserva el plan original. La decisión más reciente de UI (inglés) y el rediseño están en `docs/improvements/web-ui-improvements.md`, `docs/00-fuente-de-verdad.md` y `docs/STATE.md`.
+
 ---
 
 ## 0. Cómo usar este playbook

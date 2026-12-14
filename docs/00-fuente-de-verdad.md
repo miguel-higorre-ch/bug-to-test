@@ -17,9 +17,9 @@ Este documento manda si otro documento contradice estas decisiones. Registrar aq
 
 ## Alcance
 
-**IN:** entrada de bug de hasta 4000 caracteres; modo UI o API; reporte estructurado; test Playwright TypeScript; Quality Gate determinista; tres ejemplos precargados; descarga de `.zip` con `bug-report.md` y `repro.spec.ts`.
+**IN:** entrada de bug de hasta 4000 caracteres; interfaz en inglés; entrada por descripción natural o ticket pegado; modo UI o API; contexto opcional (URL, entorno, navegador/dispositivo, mensaje de error y notas) compuesto dentro de `input` sin ampliar el contrato; reporte estructurado; test Playwright TypeScript; Quality Gate determinista; tres ejemplos precargados; descarga de `.zip` con `bug-report.md` y `repro.spec.ts`.
 
-**OUT:** cuentas/login, persistencia de reportes, base de datos, gestión de proyectos, edición colaborativa y funcionalidades no descritas en este contrato.
+**OUT:** cuentas/login, persistencia de reportes, base de datos, gestión de proyectos, edición colaborativa, importación de especificaciones OpenAPI (requiere backend nuevo; la UI lo declara no disponible) y funcionalidades no descritas en este contrato.
 
 ## Contrato de API
 
@@ -61,9 +61,9 @@ Este documento manda si otro documento contradice estas decisiones. Registrar aq
 
 ## Ejemplos precargados
 
-1. El total del carrito queda negativo al quitar un artículo con descuento.
-2. `POST /users` responde 500 cuando el correo ya existe; se espera 409.
-3. En móvil, «Guardar» no responde cuando el campo requerido está vacío.
+1. Shopping cart total: el total no se recalcula al poner la cantidad en cero.
+2. Unexpected API error: `GET /users` responde 500 cuando se espera 200.
+3. Mobile save button: en móvil, «Save» no responde con el campo requerido vacío.
 
 ## Criterio del jurado → evidencia concreta
 
@@ -94,3 +94,4 @@ Este documento manda si otro documento contradice estas decisiones. Registrar aq
 | 2026-12-14 17:58 | Especificación inicial; se fija `MODEL_ID` confirmado y recursos AWS nuevos. Se interpreta `quality_gate.total` como 5 por las cinco reglas enumeradas. |
 | 2026-12-14 18:18 | `quality_gate.total` queda en 4: `await` se conserva como aviso no puntuable para concordar con el resultado 4/4 del contrato. |
 | 2026-12-14 18:27 | Se recorta S3 del MVP: el ZIP se genera en el navegador; no se añade campo ni ruta a la API. |
+| 2026-12-14 19:40 | Se aplica `docs/improvements/web-ui-improvements.md`: UI en inglés, componentes reutilizables, entrada por descripción o ticket, contexto opcional compuesto en `input`, estado de generación honesto, resultados por secciones con readiness derivado y visor de código con copiar/descargar. El prompt y los nombres de checks del Quality Gate pasan a inglés; los mensajes del contrato API siguen en español. OpenAPI queda fuera de alcance. |
