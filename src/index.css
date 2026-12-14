@@ -6,6 +6,7 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  color: #172554;
   background: #f8fafc;
 }
 
@@ -13,4 +14,23 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
+  background: #f8fafc;
+}
+
+button,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+::selection {
+  color: #31205f;
+  background: #e7e0fb;
 }

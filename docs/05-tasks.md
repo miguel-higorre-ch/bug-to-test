@@ -22,3 +22,4 @@ Leyenda: `[ ]` pendiente, `[~]` en progreso, `[x]` hecho, `[!]` bloqueado.
 |---|---|---|---|---:|---|
 | [x] | P0 | RF-04, RF-07 | Verificar cobertura Vitest de las cinco reglas y parseo; añadir smoke Playwright local; documentar resultados | 40 | 18:44–18:58 |
 | [!] | P0 | RF-04, RF-07 | Ejecutar los tres ejemplos contra Bedrock desplegado, anotar cada Quality Gate y validar sintaxis del test generado | — | Pendiente de Function URL y Amplify |
+| [x] | P1 | UI | Aplicar jerarquía visual, tarjetas accesibles UI/API, ejemplos visuales, estado de borrador y README actualizado | 30 | 19:00–19:20 |

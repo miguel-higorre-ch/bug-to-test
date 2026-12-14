@@ -1,5 +1,5 @@
 # STATE: Bug-to-Test
-Última actualización: 2026-12-14 18:58 BOT por Codex
+Última actualización: 2026-12-14 19:20 BOT por Codex
 
 ## Resumen
 Backend Node.js 20 y los seis slices de UI implementados: resultado estructurado, Quality Gate, ejemplos, modo, ZIP local y UX accesible.
@@ -28,6 +28,8 @@ Guía de despliegue lista; pendiente crear recursos AWS y verificar la demo púb
 - Playwright smoke: 4/4 pasan con Chromium contra Vite local; la generación usa una respuesta simulada. `BASE_URL` permite apuntar a la URL pública.
 - `npm test`: 17/17 pasan; el set cubre las cinco reglas del linter (la regla `await` es un aviso no puntuable), JSON válido, fences y reintento único.
 - Los tres ejemplos no se probaron contra Nova 2 Lite ni se validó sintaxis de tests generados: faltan Lambda Function URL y despliegue, por lo que no hay respuestas reales. Ver `docs/TEST-REPORT.md`.
+- Rediseño UI aplicado sobre el alcance existente: hero, selector UI/API en tarjetas, ejemplos visuales y estado explícito de borrador no ejecutado; `npm run build` pasó el 2026-12-14 a las 19:20 BOT.
+- Se conservan idioma español y contrato API. Ticket/OpenAPI y campos de contexto quedan fuera de esta implementación porque requieren ampliar y especificar el contrato backend.
 
 ## En progreso
 - Slices 1–6: código en `origin/main`; esperan despliegue/verificación en Amplify con Lambda Function URL real.
@@ -60,3 +62,4 @@ Seguir [docs/DEPLOY.md](DEPLOY.md). Resumen: `/backend` → `npm ci --omit=dev` 
 - 2026-12-14 18:35 BOT | Codex | Publicó los seis commits de UI en `origin/main`; AWS no está autenticado y faltan recursos | Crear Lambda/Amplify, configurar VITE_API_URL y verificar demo pública.
 - 2026-12-14 18:44 BOT | Codex | Redactó guía manual de despliegue y verificación; añadió la ruta AWS CLI por deprecación de Node.js 20; AWS sigue sin sesión | Ejecutar `docs/DEPLOY.md` con Miguel y registrar URLs reales tras el despliegue.
 - 2026-12-14 18:58 BOT | Codex | Verificó 17/17 Vitest y 4/4 Playwright locales; añadió `e2e/smoke.spec.ts` y `docs/TEST-REPORT.md`; las respuestas reales del modelo no están disponibles sin Lambda URL | Desplegar según `docs/DEPLOY.md`, ejecutar los tres ejemplos y validar sintaxis y Quality Gate de cada respuesta real.
+- 2026-12-14 19:20 BOT | Codex | Aplicó el rediseño de interfaz acotado al flujo y API existentes; build verde; actualizó README | Desplegar UI en Amplify y revisar visualmente la URL pública cuando se creen los recursos AWS.

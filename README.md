@@ -37,7 +37,11 @@ npm test
 npm run test:e2e
 ```
 
-El backend implementa `POST /generate`; aún falta desplegar los recursos AWS y añadir las pruebas E2E. La API usa `MODEL_ID` en Lambda; no guardes secretos en archivos versionados.
+El smoke E2E usa Playwright y requiere Vite activo en otra terminal (por defecto `http://127.0.0.1:4173`); puedes apuntarlo a otro entorno con `BASE_URL`. La API usa `MODEL_ID` en Lambda; no guardes secretos en archivos versionados.
+
+## Interfaz
+
+La pantalla permite elegir pruebas de interfaz o API, cargar uno de los tres escenarios de ejemplo y describir el bug en lenguaje natural. El resultado muestra el reporte, el test generado y la información pendiente. El código se presenta como borrador y no se afirma que haya sido ejecutado.
 
 Guía de despliegue manual: [docs/DEPLOY.md](docs/DEPLOY.md).
 

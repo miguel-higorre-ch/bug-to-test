@@ -21,14 +21,16 @@ type Result = {
 type ResultTab = 'report' | 'test' | 'questions'
 type TestMode = 'ui' | 'api'
 
-const examples: { title: string; input: string; mode: TestMode }[] = [
+const examples: { title: string; description?: string; input: string; mode: TestMode }[] = [
   {
     title: 'Carrito negativo',
+    description: 'El total cae por debajo de cero al quitar un artículo.',
     input: 'Al quitar un artículo con descuento, el total del carrito pasa a ser negativo. Esperaba que el total no bajara de cero.',
     mode: 'ui',
   },
   {
     title: 'POST /users devuelve 500',
+    description: 'Un correo existente debe responder con 409 Conflict.',
     input: 'POST /users devuelve 500 cuando el correo ya existe. Esperaba 409 Conflict y un mensaje que indique que el usuario ya existe.',
     mode: 'api',
   },
@@ -38,6 +40,20 @@ const examples: { title: string; input: string; mode: TestMode }[] = [
     mode: 'ui',
   },
 ]
+
+function ModeIcon({ mode }: { mode: TestMode }) {
+  return mode === 'ui' ? (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-5 w-5">
+      <rect x="3" y="4" width="18" height="13" rx="2" />
+      <path d="M8 21h8M12 17v4" />
+    </svg>
+  ) : (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-5 w-5">
+      <circle cx="5" cy="6" r="2" /><circle cx="19" cy="18" r="2" /><circle cx="19" cy="6" r="2" />
+      <path d="M7 6h5a3 3 0 0 1 3 3v6a3 3 0 0 0 3 3M15 6h2" />
+    </svg>
+  )
+}
 
 function highlightTest(code: string) {
   const tokenPattern = /(\b(?:test|async|await|expect|const|let|import|from)\b|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)/g
@@ -208,50 +224,71 @@ function App() {
   ]
 
   return (
-    <main aria-busy={isLoading} className="mx-auto flex min-h-screen max-w-5xl flex-col gap-6 px-4 py-8 text-slate-900 sm:px-6 sm:py-12">
-      <header>
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-indigo-700">Bug-to-Test</p>
-        <h1 className="mt-3 text-4xl font-bold tracking-tight">El bug nace con un test ejecutable.</h1>
+    <main aria-busy={isLoading} className="app-shell mx-auto flex min-h-screen max-w-6xl flex-col gap-8 px-4 py-8 text-slate-900 sm:px-6 sm:py-12">
+      <header className="hero-panel">
+        <div className="flex flex-wrap items-start justify-between gap-6">
+          <div className="max-w-3xl">
+            <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-violet-700"><span className="brand-mark" aria-hidden="true">B</span> Bug-to-Test</p>
+            <h1 className="mt-5 max-w-3xl text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl">El bug nace con un test ejecutable.</h1>
+            <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">Describe el problema y obtén pasos reproducibles, comportamiento esperado y un test automatizado listo para revisar.</p>
+          </div>
+          <span className="hero-spark" aria-hidden="true">&lt;/&gt;</span>
+        </div>
+        <ul className="mt-6 flex flex-wrap gap-2" aria-label="Capacidades">
+          <li className="capability-pill">Playwright</li><li className="capability-pill">REST API</li><li className="capability-pill">Análisis con IA</li>
+        </ul>
       </header>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <label htmlFor="mode-select" className="font-semibold">Modo de prueba</label>
-        <select
-          id="mode-select"
-          className="mt-2 block rounded-lg border border-slate-300 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-indigo-700"
-          value={mode}
-          onChange={(event) => setMode(event.target.value as TestMode)}
-        >
-          <option value="ui">Interfaz (UI)</option>
-          <option value="api">API</option>
-        </select>
+      <section className="input-panel">
+        <div>
+          <p className="section-kicker">01 · Configura la prueba</p>
+          <h2 className="section-title">¿Qué quieres probar?</h2>
+          <p className="mt-2 text-sm leading-6 text-slate-600">Elige el tipo de test. Puedes cambiarlo cuando quieras.</p>
+        </div>
+        <div className="mt-5 grid gap-3 sm:grid-cols-2" role="group" aria-label="Modo de prueba">
+          {([
+            { id: 'ui' as const, title: 'Interfaz web', description: 'Reproduce interacciones en el navegador.', tech: 'Playwright' },
+            { id: 'api' as const, title: 'API', description: 'Valida respuestas y comportamiento HTTP.', tech: 'Playwright API' },
+          ]).map((option) => (
+            <button key={option.id} type="button" aria-pressed={mode === option.id} className={`mode-card ${mode === option.id ? 'mode-card-selected' : ''}`} onClick={() => setMode(option.id)}>
+              <span className="mode-icon"><ModeIcon mode={option.id} /></span>
+              <span className="min-w-0 flex-1 text-left">
+                <span className="block font-semibold text-slate-900">{option.title}</span>
+                <span className="mt-1 block text-sm leading-5 text-slate-600">{option.description}</span>
+                <span className="mt-3 inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">{option.tech}</span>
+              </span>
+              <span className={`selection-dot ${mode === option.id ? 'selection-dot-active' : ''}`} aria-hidden="true" />
+            </button>
+          ))}
+        </div>
 
         <div className="mt-5">
-          <p className="text-sm font-semibold text-slate-700">Prueba un ejemplo</p>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <p className="section-kicker">02 · Escenarios de ejemplo</p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-3">
             {examples.map((example) => (
               <button
                 type="button"
                 key={example.title}
-                className="rounded-full border border-slate-300 px-3 py-2 text-sm font-medium hover:border-indigo-500 hover:text-indigo-800 focus-visible:outline-2 focus-visible:outline-indigo-700"
+                className="example-card"
                 onClick={() => {
                   setInput(example.input)
                   setMode(example.mode)
                   setErrorMessage('')
                 }}
               >
-                {example.title}
+                <span className="block text-sm font-semibold text-slate-900">{example.title}</span>
+                <span className="mt-1 block text-xs leading-5 text-slate-600">{example.description ?? 'Completa el formulario con este escenario.'}</span>
               </button>
             ))}
           </div>
         </div>
 
-        <label htmlFor="bug-input" className="mt-5 block font-semibold">Describe el bug</label>
+        <label htmlFor="bug-input" className="mt-6 block font-semibold text-slate-900">Describe el bug</label>
         <textarea
           id="bug-input"
           maxLength={4000}
           aria-describedby="bug-input-hint bug-input-count"
-          className="mt-3 min-h-40 w-full rounded-xl border border-slate-300 p-4 outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+          className="bug-textarea mt-3 min-h-40 w-full rounded-xl border border-slate-300 p-4 outline-none focus-visible:ring-2 focus-visible:ring-violet-600"
           placeholder="¿Qué ocurrió y qué esperabas que ocurriera?"
           value={input}
           onChange={(event) => {
@@ -266,18 +303,25 @@ function App() {
         <button
           type="button"
           disabled={isLoading || !input.trim()}
-          className="mt-4 rounded-xl bg-indigo-700 px-5 py-3 font-semibold text-white hover:bg-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="primary-button mt-4 rounded-xl px-5 py-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
           onClick={generate}
         >
           {isLoading ? 'Generando…' : 'Generar'}
         </button>
-        {isLoading && <p role="status" className="mt-3 text-sm text-indigo-800">Generando reporte y test…</p>}
+        {isLoading && <p role="status" className="mt-3 flex items-center gap-2 text-sm font-medium text-violet-800"><span className="loading-indicator" aria-hidden="true" />Generando reporte y test…</p>}
         {errorMessage && <p id="request-error" role="alert" className="mt-3 rounded-lg bg-rose-50 p-3 text-sm font-medium text-rose-900">{errorMessage}</p>}
         {feedback && <p aria-live="polite" className="mt-3 text-sm text-emerald-800">{feedback}</p>}
       </section>
 
       {result && (
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section className="result-panel overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-7">
+            <div>
+              <p className="section-kicker">Resultado generado</p>
+              <p className="mt-1 text-sm text-slate-600">Revisa el reporte y el código antes de ejecutarlo.</p>
+            </div>
+            <span className="readiness-badge"><span className="readiness-dot" />Borrador · no ejecutado</span>
+          </div>
           <div className="flex gap-2 overflow-x-auto border-b border-slate-200 px-4 pt-3" role="tablist" aria-label="Resultado generado">
             {tabs.map((tab) => (
               <button
@@ -288,7 +332,7 @@ function App() {
                 aria-controls={`panel-${tab.id}`}
                 id={`tab-${tab.id}`}
                 key={tab.id}
-                className={`whitespace-nowrap border-b-2 px-3 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-indigo-700 ${activeTab === tab.id ? 'border-indigo-700 text-indigo-800' : 'border-transparent text-slate-500 hover:text-slate-900'}`}
+                className={`whitespace-nowrap border-b-2 px-3 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-violet-700 ${activeTab === tab.id ? 'border-violet-700 text-violet-800' : 'border-transparent text-slate-500 hover:text-slate-900'}`}
                 onClick={() => setActiveTab(tab.id)}
                 onKeyDown={(event) => {
                   if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
@@ -343,12 +387,18 @@ function App() {
           {activeTab === 'test' && (
             <div role="tabpanel" id="panel-test" aria-labelledby="tab-test" className="p-6">
               <div className="flex items-center justify-between gap-3">
-                <h2 className="text-lg font-semibold">Prueba Playwright</h2>
-                <button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-indigo-700" onClick={copyTest}>
+                <div>
+                  <h2 className="text-lg font-semibold">Prueba Playwright</h2>
+                  <p className="mt-1 text-sm text-slate-500">Código generado; revisa los datos y ejecútalo en tu proyecto.</p>
+                </div>
+                <button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-violet-700" onClick={copyTest}>
                   Copiar test
                 </button>
               </div>
-              <pre className="mt-4 overflow-x-auto rounded-xl bg-slate-950 p-5 text-sm leading-6 text-slate-100"><code>{highlightTest(result.playwright_test)}</code></pre>
+              <div className="code-window mt-4 overflow-hidden rounded-xl">
+                <div className="flex items-center justify-between border-b border-white/10 px-4 py-3 text-xs text-slate-300"><span>repro.spec.ts</span><span>TypeScript · Playwright</span></div>
+                <pre className="overflow-x-auto p-5 text-sm leading-6 text-slate-100"><code>{highlightTest(result.playwright_test)}</code></pre>
+              </div>
             </div>
           )}
 
@@ -368,7 +418,7 @@ function App() {
               type="button"
               aria-expanded={showQualityChecks}
               aria-controls="quality-gate-checks"
-              className={`rounded-full px-4 py-2 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 ${result.quality_gate?.passed === result.quality_gate?.total ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}`}
+              className={`rounded-full px-4 py-2 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 ${result.quality_gate?.passed === result.quality_gate?.total ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}`}
               onClick={() => setShowQualityChecks((visible) => !visible)}
             >
               Quality Gate: {result.quality_gate?.passed ?? 0}/{result.quality_gate?.total ?? 0}
@@ -385,7 +435,7 @@ function App() {
             )}
             <button
               type="button"
-              className="rounded-xl border border-slate-300 px-4 py-2 font-semibold hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-indigo-700"
+              className="rounded-xl border border-slate-300 px-4 py-2 font-semibold hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-violet-700"
               onClick={downloadZip}
             >
               Descargar .zip
