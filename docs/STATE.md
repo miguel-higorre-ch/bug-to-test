@@ -1,23 +1,25 @@
 # STATE: Bug-to-Test
-Última actualización: 2026-12-14 18:01 BOT por Codex
+Última actualización: 2026-12-14 18:06 BOT por Codex
 
 ## Resumen
-Repositorio Git con scaffold inicial Vite + React + TypeScript y dependencias instaladas.
-Especificaciones iniciales creadas. Bedrock ya fue probado por Miguel en us-east-1 con `amazon.nova-2-lite-v1:0`; recursos del proyecto pendientes.
+Scaffold Vite + React + TypeScript + Tailwind listo; backend ESM y configuraciones de Vitest/Playwright añadidas.
+`npm run build` pasa. Los recursos AWS de Bug-to-Test aún deben crearse.
 
 ## Hito actual
-Documentación spec-driven; siguiente hito: slice 1 hello end-to-end.
+Scaffold; siguiente hito: slice 1 hello end-to-end.
 
 ## Hecho
 - Bootstrap de continuidad registrado en `01cb5dc`.
 - Contexto AWS registrado en `66c996b`.
 - Creados `00-fuente-de-verdad.md`, `01-requirements.md`, `02-design.md`, `03-methodology.md`, `04-demo-script.md` y `05-tasks.md`.
+- Frontend scaffold con Tailwind v4, `.env.example`, backend ESM con handler/linter placeholder, Vitest, Playwright config, scripts y README base.
+- Build verificado: `npm run build` pasó el 2026-12-14 a las 18:06 BOT.
 
 ## En progreso
-- Implementación del slice 1; documentación inicial lista y registrada en este relevo.
+- Implementación del slice 1; aún no hay recursos AWS ni URL pública.
 
 ## SIGUIENTE PASO EXACTO
-Implementar y desplegar el slice 1 hello end-to-end (UI → Lambda → Bedrock) antes de las 18:30 BOT.
+Crear Lambda y rol IAM nuevos, y desplegar el slice 1 hello end-to-end (UI → Lambda → Bedrock) en URL pública.
 
 ## Bloqueos / preguntas
 - Lambda, Amplify y rol IAM propios del proyecto están pendientes; no reutilizar código de proyectos anteriores.
@@ -31,4 +33,4 @@ Implementar y desplegar el slice 1 hello end-to-end (UI → Lambda → Bedrock) 
 - Lambda Function URL: por crear.
 
 ## Log de relevo
-- 2026-12-14 18:01 BOT | Codex | Redactó especificaciones, diseño, metodología, demo y tareas; registró cinco checks y bloqueó la descarga hasta cerrar contrato | Implementar el slice 1 hello end-to-end.
+- 2026-12-14 18:06 BOT | Codex | Añadió scaffold de frontend/backend, scripts, documentación base y verificó build verde | Crear recursos AWS nuevos e implementar slice 1.

@@ -2,6 +2,7 @@ Leyenda: `[ ]` pendiente, `[~]` en progreso, `[x]` hecho, `[!]` bloqueado.
 
 | Estado | Prioridad | Requisito | Tarea | Est. min | Bloque BOT |
 |---|---|---|---|---:|---|
+| [x] | P0 | — | Scaffold Vite + React + TypeScript + Tailwind, backend ESM, Vitest, scripts, `.env.example` y README | — | 18:01–18:07 |
 | [ ] | **P0** | RF-01, RNF-05 | Slice 1 hello end-to-end: React llama a Function URL, Lambda invoca Bedrock y la URL pública muestra respuesta | 30 | 18:00–18:30 |
 | [ ] | P0 | RF-02, RF-03, RF-04 | Validación Lambda, prompt, parseo con un reintento y Quality Gate de cinco reglas | 40 | 18:30–19:10 |
 | [ ] | P0 | RF-01, RF-05, RF-07 | Mostrar resultado, modos UI/API, tres ejemplos, estados de carga y error | 30 | 19:10–19:40 |
