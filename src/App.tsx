@@ -18,6 +18,25 @@ type Result = {
 }
 
 type ResultTab = 'report' | 'test' | 'questions'
+type TestMode = 'ui' | 'api'
+
+const examples: { title: string; input: string; mode: TestMode }[] = [
+  {
+    title: 'Carrito negativo',
+    input: 'Al quitar un artículo con descuento, el total del carrito pasa a ser negativo. Esperaba que el total no bajara de cero.',
+    mode: 'ui',
+  },
+  {
+    title: 'POST /users devuelve 500',
+    input: 'POST /users devuelve 500 cuando el correo ya existe. Esperaba 409 Conflict y un mensaje que indique que el usuario ya existe.',
+    mode: 'api',
+  },
+  {
+    title: 'Guardar no responde en móvil',
+    input: 'En móvil, al dejar vacío el campo obligatorio y pulsar Guardar, el botón no responde. Esperaba ver un mensaje de validación junto al campo.',
+    mode: 'ui',
+  },
+]
 
 function highlightTest(code: string) {
   const tokenPattern = /(\b(?:test|async|await|expect|const|let|import|from)\b|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)/g
@@ -39,6 +58,7 @@ function App() {
   const [rawResponse, setRawResponse] = useState('')
   const [activeTab, setActiveTab] = useState<ResultTab>('report')
   const [showQualityChecks, setShowQualityChecks] = useState(false)
+  const [mode, setMode] = useState<TestMode>('ui')
 
   async function generate() {
     const apiUrl = import.meta.env.VITE_API_URL?.replace(/\/$/, '')
@@ -52,7 +72,7 @@ function App() {
       const response = await fetch(`${apiUrl}/generate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ input, mode: 'ui' }),
+        body: JSON.stringify({ input, mode }),
       })
       const text = await response.text()
       try {
@@ -99,7 +119,37 @@ function App() {
       </header>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <label htmlFor="bug-input" className="font-semibold">Describe el bug</label>
+        <label htmlFor="mode-select" className="font-semibold">Modo de prueba</label>
+        <select
+          id="mode-select"
+          className="mt-2 block rounded-lg border border-slate-300 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-indigo-700"
+          value={mode}
+          onChange={(event) => setMode(event.target.value as TestMode)}
+        >
+          <option value="ui">Interfaz (UI)</option>
+          <option value="api">API</option>
+        </select>
+
+        <div className="mt-5">
+          <p className="text-sm font-semibold text-slate-700">Prueba un ejemplo</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {examples.map((example) => (
+              <button
+                type="button"
+                key={example.title}
+                className="rounded-full border border-slate-300 px-3 py-2 text-sm font-medium hover:border-indigo-500 hover:text-indigo-800 focus-visible:outline-2 focus-visible:outline-indigo-700"
+                onClick={() => {
+                  setInput(example.input)
+                  setMode(example.mode)
+                }}
+              >
+                {example.title}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <label htmlFor="bug-input" className="mt-5 block font-semibold">Describe el bug</label>
         <textarea
           id="bug-input"
           className="mt-3 min-h-40 w-full rounded-xl border border-slate-300 p-4 outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
