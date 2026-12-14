@@ -3,7 +3,7 @@ Leyenda: `[ ]` pendiente, `[~]` en progreso, `[x]` hecho, `[!]` bloqueado.
 | Estado | Prioridad | Requisito | Tarea | Est. min | Bloque BOT |
 |---|---|---|---|---:|---|
 | [!] | **P0** | RF-01, RNF-05 | Slice 1 UI→Lambda: textarea, POST a `VITE_API_URL` y respuesta cruda implementados; pendiente deploy y URL pública (sin remoto ni sesión AWS) | 15 | 18:20–18:35 |
-| [ ] | P0 | RF-01 | Slice 2: tabs y reporte estructurado, test con copiar y preguntas faltantes | 30 | 18:35–19:05 |
+| [!] | P0 | RF-01 | Slice 2 UI implementado: tabs, reporte estructurado, test resaltado/copiar y preguntas faltantes; pendiente deploy público | 30 | 18:35–19:05 |
 | [ ] | P0 | RF-04 | Slice 3: badge del Quality Gate y checks expandibles | 15 | 19:05–19:20 |
 | [ ] | P0 | RF-05 | Slice 4: selector UI/API y tres ejemplos precargados | 15 | 19:20–19:35 |
 | [ ] | P1 | RF-06 | Slice 5: ZIP descargable; elegir generación local o URL de S3 según contrato vigente | 15 | 19:35–19:50 |
