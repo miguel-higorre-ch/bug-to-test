@@ -17,7 +17,6 @@ flowchart LR
   U[Usuario] --> A[React + Vite + TypeScript + Tailwind<br/>AWS Amplify]
   A -->|POST /generate| L[Lambda Node.js 20<br/>Function URL]
   L -->|Converse API| B[Amazon Bedrock<br/>Nova 2 Lite]
-  L -.->|ZIP / URL prefirmada| S[(S3 privado)]
 ```
 
 ## Cómo correr
@@ -38,7 +37,7 @@ npm test
 npm run test:e2e
 ```
 
-El scaffold aún no implementa el backend ni las pruebas E2E. La API usa `MODEL_ID` en Lambda; no guardes secretos en archivos versionados.
+El backend implementa `POST /generate`; aún falta desplegar los recursos AWS y añadir las pruebas E2E. La API usa `MODEL_ID` en Lambda; no guardes secretos en archivos versionados.
 
 ## Servicios AWS usados
 
@@ -47,7 +46,7 @@ El scaffold aún no implementa el backend ni las pruebas E2E. La API usa `MODEL_
 | AWS Amplify | Hosting del frontend |
 | AWS Lambda | API Node.js 20 mediante Function URL |
 | Amazon Bedrock | Converse API con Nova 2 Lite |
-| Amazon S3 | ZIP privado con acceso temporal prefirmado |
+| Navegador | Generación local del ZIP con el reporte y el test |
 
 Los recursos de este proyecto están pendientes de creación.
 

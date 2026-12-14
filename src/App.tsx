@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import JSZip from 'jszip'
 
 type Severity = 'Low' | 'Medium' | 'High' | 'Critical'
 type Result = {
@@ -59,6 +60,7 @@ function App() {
   const [activeTab, setActiveTab] = useState<ResultTab>('report')
   const [showQualityChecks, setShowQualityChecks] = useState(false)
   const [mode, setMode] = useState<TestMode>('ui')
+  const [downloadStatus, setDownloadStatus] = useState('')
 
   async function generate() {
     const apiUrl = import.meta.env.VITE_API_URL?.replace(/\/$/, '')
@@ -96,6 +98,47 @@ function App() {
 
   async function copyTest() {
     if (result) await navigator.clipboard.writeText(result.playwright_test)
+  }
+
+  async function downloadZip() {
+    if (!result) return
+
+    const report = [
+      `# ${result.title}`,
+      '',
+      `**Severidad:** ${result.severity}`,
+      `**Navegador:** ${result.environment.browser}`,
+      `**URL:** ${result.environment.url}`,
+      `**Sistema operativo:** ${result.environment.os}`,
+      '',
+      '## Pasos para reproducir',
+      ...result.steps.map((step, index) => `${index + 1}. ${step}`),
+      '',
+      '## Resultado esperado',
+      result.expected,
+      '',
+      '## Resultado actual',
+      result.actual,
+      '',
+      '## Información pendiente',
+      ...(result.missing_info.length ? result.missing_info.map((item) => `- ${item}`) : ['- Ninguna']),
+      '',
+    ].join('\n')
+
+    const zip = new JSZip()
+    zip.file('bug-report.md', report)
+    zip.file('repro.spec.ts', result.playwright_test)
+
+    const blob = await zip.generateAsync({ type: 'blob' })
+    const objectUrl = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = objectUrl
+    link.download = 'bug-to-test.zip'
+    document.body.append(link)
+    link.click()
+    link.remove()
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
+    setDownloadStatus('ZIP descargado.')
   }
 
   const severityClasses: Record<Severity, string> = {
@@ -243,7 +286,7 @@ function App() {
             </div>
           )}
 
-          <div className="border-t border-slate-200 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 p-5">
             <button
               type="button"
               aria-expanded={showQualityChecks}
@@ -263,6 +306,14 @@ function App() {
                 ))}
               </ul>
             )}
+            {downloadStatus && <p aria-live="polite" className="mt-2 text-sm text-emerald-800">{downloadStatus}</p>}
+            <button
+              type="button"
+              className="rounded-xl border border-slate-300 px-4 py-2 font-semibold hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-indigo-700"
+              onClick={downloadZip}
+            >
+              Descargar .zip
+            </button>
           </div>
         </section>
       )}

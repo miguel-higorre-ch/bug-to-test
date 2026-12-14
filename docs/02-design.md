@@ -7,8 +7,6 @@ flowchart LR
   U[Usuario] --> A[React + Vite + TypeScript + Tailwind<br/>AWS Amplify]
   A -->|POST /generate| L[Lambda Node.js 20<br/>Function URL]
   L -->|Converse API| B[Amazon Bedrock<br/>Nova 2 Lite]
-  L -.->|Integración pendiente de contrato| S[(S3 privado)]
-  A -.->|URL prefirmada pendiente| S
 ```
 
 ## Secuencia: generar y descargar
@@ -19,7 +17,6 @@ sequenceDiagram
   participant UI as Frontend Amplify
   participant L as Lambda Function URL
   participant B as Bedrock Converse
-  participant S as S3 privado
   U->>UI: Escribe bug y pulsa Generar
   UI->>L: POST /generate {input, mode}
   L->>L: Validar tipo, longitud y mode
@@ -28,10 +25,10 @@ sequenceDiagram
   L->>L: Parsear (un reintento), ejecutar Quality Gate
   L-->>UI: 200 JSON con reporte, test y gate
   UI-->>U: Mostrar resultado
-  Note over U,S: Descarga pendiente: el contrato no define cómo entregar la URL prefirmada.
+  Note over U,UI: El navegador genera el ZIP a partir del resultado recibido.
 ```
 
-La entrega del `.zip` en S3 requiere resolver cómo recibe el frontend una URL prefirmada. No agregar una ruta ni un campo de respuesta hasta registrar el cambio de contrato en la fuente de verdad. No hacer público el bucket.
+La descarga usa una librería ZIP ligera en el navegador y no modifica el contrato API.
 
 ## Árbol de componentes React
 
@@ -70,12 +67,12 @@ App
 | Entrada ausente, inválida o >4000 | 400 y mensaje español fijo |
 | Bedrock, parseo o error interno | Log seguro en CloudWatch; 500 genérico |
 | CORS/preflight | Configurarlo en Function URL para el origen Amplify; no duplicar cabeceras manualmente |
-| S3/descarga | Función bloqueada hasta resolver entrega de URL en contrato; bucket privado y URL de duración breve |
+| ZIP/descarga | El navegador crea el archivo localmente; se informa error recuperable si falla la generación |
 | Red/UI | Mantener entrada, permitir reintento y comunicar el fallo en español |
 
 ## IAM mínimo
 
-Crear un rol nuevo para Lambda. Permitir `bedrock:InvokeModel` únicamente sobre el recurso del modelo/inference profile usado y `s3:PutObject`, `s3:GetObject` solo sobre `arn:aws:s3:::<bucket-del-proyecto>/*`. El rol no requiere permisos de lectura de bucket ni acceso a otros servicios para el flujo de aplicación. Sustituir el marcador al desplegar; no guardar ARN reales en el repositorio. Mantener S3 Block Public Access.
+Crear un rol nuevo para Lambda. Permitir `bedrock:InvokeModel` únicamente sobre el recurso del modelo/inference profile usado. El MVP no requiere permisos S3. No guardar ARN reales en el repositorio.
 
 ## Wireframe
 

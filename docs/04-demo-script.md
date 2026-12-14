@@ -3,7 +3,7 @@
 | Tiempo | Escena y texto/acción |
 |---|---|
 | 0:00–0:25 | **Problema:** «Los bugs llegan como descripciones incompletas. Bug-to-Test convierte ese reporte en pasos reproducibles y una prueba Playwright: el bug nace con un test ejecutable.» |
-| 0:25–0:55 | **Arquitectura:** mostrar diagrama. «La UI está en AWS Amplify; una Lambda Node.js 20 recibe la Function URL, llama a Amazon Bedrock Converse API con Nova 2 Lite y guarda el ZIP en S3 privado.» |
+| 0:25–0:55 | **Arquitectura:** mostrar diagrama. «La UI está en AWS Amplify; una Lambda Node.js 20 recibe la Function URL y llama a Amazon Bedrock Converse API con Nova 2 Lite. El ZIP se genera en el navegador.» |
 | 0:55–1:35 | **Ejemplo carrito:** elegir el ejemplo de total negativo, generar, mostrar reporte, test y Quality Gate. |
 | 1:35–2:05 | **Ejemplo API:** cargar POST `/users` que devuelve 500 en vez de 409; cambiar modo a API, generar y señalar `request`/aserción. |
 | 2:05–2:35 | **Ejemplo móvil:** cargar el botón Guardar que no responde con campo vacío; mostrar `missing_info` si falta entorno. |

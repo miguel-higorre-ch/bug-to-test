@@ -34,7 +34,7 @@ Cada slice debe completar UI → Lambda → Bedrock y desplegarse en la URL púb
 | 18:30–19:10 | Validación, prompt, parseo y Quality Gate | Contrato integrado y casos críticos |
 | 19:10–19:40 | Resultado, ejemplos y errores UX | Tres ejemplos cargables y resultado legible |
 | 19:40–20:00 | Smoke E2E y estabilización | Congelar features a las 20:00 |
-| 20:00–20:40 | ZIP en S3 y descarga | Artefacto privado descargable |
+| 20:00–20:40 | Preparar ZIP local y descarga | `bug-report.md` y `repro.spec.ts` en un archivo generado por el navegador |
 | 20:40–21:20 | Pruebas unitarias, E2E y manuales | Evidencia de los tres ejemplos |
 | 21:20–22:00 | README, revisión de seguridad y deploy | Entregables claros y URL verificada |
 | 22:00–22:30 | Grabar demo | Video de 4 minutos |

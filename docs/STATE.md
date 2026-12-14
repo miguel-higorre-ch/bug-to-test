@@ -1,8 +1,8 @@
 # STATE: Bug-to-Test
-Última actualización: 2026-12-14 18:26 BOT por Codex
+Última actualización: 2026-12-14 18:29 BOT por Codex
 
 ## Resumen
-Backend Node.js 20 y slices 1–4 de UI implementados: tabs, copia de test, Quality Gate, selector UI/API y tres ejemplos.
+Backend Node.js 20 y slices 1–5 de UI implementados: resultado estructurado, Quality Gate, ejemplos, modo y ZIP local.
 17 pruebas Vitest y `npm run build` pasan; despliegue público bloqueado por falta de remoto Git y sesión AWS.
 
 ## Hito actual
@@ -20,9 +20,10 @@ Frontend por slices; slice 1 implementado localmente, pendiente de despliegue p�
 - Slice 2 UI implementado y commit `6798f33`; build verde.
 - Slice 3 UI implementado y commit `68f9d06`; build verde.
 - Slice 4 UI implementado: selector UI/API y botones de los tres ejemplos; `npm run build` pasó el 2026-12-14 a las 18:26 BOT.
+- Slice 5 genera `bug-report.md` y `repro.spec.ts` en ZIP local; el recorte de S3 para el MVP está registrado en la fuente de verdad. Build pasó el 2026-12-14 a las 18:29 BOT.
 
 ## En progreso
-- Slices 1–4: código listo localmente; esperan deploy/verificación en Amplify con Lambda Function URL real.
+- Slices 1–5: código listo localmente; esperan deploy/verificación en Amplify con Lambda Function URL real.
 
 ## SIGUIENTE PASO EXACTO
 Configurar un remoto Git y una sesión AWS autorizada; después crear los recursos Lambda/Amplify y desplegar el slice 1 para verificarlo en URL pública.
@@ -30,7 +31,6 @@ Configurar un remoto Git y una sesión AWS autorizada; después crear los recurs
 ## Bloqueos / preguntas
 - Lambda, Amplify y rol IAM propios del proyecto están pendientes; no reutilizar código de proyectos anteriores.
 - No hay URL pública de demo; no se ha verificado el límite p95 de latencia objetivo.
-- RF-06: el contrato no define cómo entregar la URL prefirmada al cliente; resolverlo antes de implementar descarga.
 - Despliegue AWS no ejecutado: recursos aún no existen y esta sesión no dispone de credenciales AWS.
 - El repositorio no tiene remoto Git configurado; no fue posible hacer push a `main` ni desplegar mediante Amplify.
 
@@ -40,7 +40,7 @@ Configurar un remoto Git y una sesión AWS autorizada; después crear los recurs
 2. Crear el ZIP desde esa carpeta para que los archivos queden en la raíz: `Compress-Archive -Path handler.mjs,lint.mjs,package.json,package-lock.json,node_modules -DestinationPath function.zip -Force`. Incluir `handler.mjs`, `lint.mjs`, `package.json`, `package-lock.json` y `node_modules/`; no incluir tests ni secretos.
 3. Crear Lambda nueva en `us-east-1`, runtime Node.js 20, handler `handler.handler`, timeout 60 s y memoria 512 MB; cargar el ZIP.
 4. Configurar variable de entorno `MODEL_ID=amazon.nova-2-lite-v1:0`.
-5. Asignar un rol nuevo con trust para Lambda y permisos mínimos: `bedrock:InvokeModel` solo sobre el recurso del modelo/inference profile usado; `s3:PutObject` y `s3:GetObject` solo en el bucket/objetos del proyecto. Mantener S3 privado. No guardar ARN reales en este repo.
+5. Asignar un rol nuevo con trust para Lambda y permiso mínimo `bedrock:InvokeModel` solo sobre el recurso del modelo/inference profile usado. El MVP no requiere permisos S3. No guardar ARN reales en este repo.
 6. Cuando esté lista la Lambda, crear Function URL con auth NONE y CORS limitado al dominio Amplify; guardar la URL pública en State.
 
 ## URLs y recursos (sin secretos)
@@ -49,4 +49,4 @@ Configurar un remoto Git y una sesión AWS autorizada; después crear los recurs
 - Lambda Function URL: por crear.
 
 ## Log de relevo
-- 2026-12-14 18:26 BOT | Codex | Implementó slice 4, modo UI/API y tres ejemplos; build verde | Implementar slice 5; publicar los slices cuando haya remoto y sesión AWS.
+- 2026-12-14 18:29 BOT | Codex | Implementó slice 5 con ZIP local; recortó S3 del MVP y registró el cambio; build verde | Implementar slice 6; publicar cuando haya remoto y sesión AWS.

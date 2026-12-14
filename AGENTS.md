@@ -7,7 +7,7 @@ Bug-to-Test convierte una descripción de bug en un reporte estructurado y una p
 - Frontend: React + Vite + TypeScript + Tailwind, desplegado en AWS Amplify.
 - Backend: AWS Lambda, Node.js 20, expuesto mediante Function URL.
 - IA: Amazon Bedrock Converse API, Nova 2 Lite; el identificador del modelo se configura con la variable de entorno `MODEL_ID`.
-- Artefacto: S3 para el `.zip` (URL prefirmada).
+- MVP: generar el `.zip` en el navegador; no requiere S3 ni amplía el contrato de API.
 - Región: `us-east-1`. Sin base de datos y sin login.
 - `MODEL_ID` confirmado por Miguel: `amazon.nova-2-lite-v1:0`. Bedrock ya fue probado y funciona en `us-east-1`.
 - Los recursos de Bug-to-Test aún no existen: crear Lambda, Amplify y rol IAM nuevos para este proyecto. No reutilizar código de otros proyectos.
