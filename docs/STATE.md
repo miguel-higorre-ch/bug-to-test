@@ -1,9 +1,9 @@
 # STATE: Bug-to-Test
-Última actualización: 2026-12-14 18:44 BOT por Codex
+Última actualización: 2026-12-14 18:58 BOT por Codex
 
 ## Resumen
 Backend Node.js 20 y los seis slices de UI implementados: resultado estructurado, Quality Gate, ejemplos, modo, ZIP local y UX accesible.
-17 pruebas Vitest y `npm run build` pasan; `docs/DEPLOY.md` contiene la guía manual verificable. El despliegue AWS sigue pendiente por falta de sesión.
+17 pruebas Vitest y 4 pruebas Playwright locales pasan; `docs/TEST-REPORT.md` registra cobertura y bloqueos. `docs/DEPLOY.md` contiene la guía manual verificable. El despliegue AWS sigue pendiente por falta de sesión.
 
 ## Hito actual
 Guía de despliegue lista; pendiente crear recursos AWS y verificar la demo pública.
@@ -25,6 +25,9 @@ Guía de despliegue lista; pendiente crear recursos AWS y verificar la demo púb
 - Los seis commits de UI se publicaron en `origin/main` el 2026-12-14 a las 18:34 BOT.
 - Creada `docs/DEPLOY.md` con comprobaciones para Bedrock, Lambda/IAM, Amplify, seguridad, presupuesto y los tres ejemplos; README enlaza la guía.
 - La guía contempla que Node.js 20 ya está deprecated: la consola bloquea create/update, pero AWS CLI permite creación hasta la fecha global de bloqueo indicada por la política actual.
+- Playwright smoke: 4/4 pasan con Chromium contra Vite local; la generación usa una respuesta simulada. `BASE_URL` permite apuntar a la URL pública.
+- `npm test`: 17/17 pasan; el set cubre las cinco reglas del linter (la regla `await` es un aviso no puntuable), JSON válido, fences y reintento único.
+- Los tres ejemplos no se probaron contra Nova 2 Lite ni se validó sintaxis de tests generados: faltan Lambda Function URL y despliegue, por lo que no hay respuestas reales. Ver `docs/TEST-REPORT.md`.
 
 ## En progreso
 - Slices 1–6: código en `origin/main`; esperan despliegue/verificación en Amplify con Lambda Function URL real.
@@ -56,3 +59,4 @@ Seguir [docs/DEPLOY.md](DEPLOY.md). Resumen: `/backend` → `npm ci --omit=dev` 
 ## Log de relevo
 - 2026-12-14 18:35 BOT | Codex | Publicó los seis commits de UI en `origin/main`; AWS no está autenticado y faltan recursos | Crear Lambda/Amplify, configurar VITE_API_URL y verificar demo pública.
 - 2026-12-14 18:44 BOT | Codex | Redactó guía manual de despliegue y verificación; añadió la ruta AWS CLI por deprecación de Node.js 20; AWS sigue sin sesión | Ejecutar `docs/DEPLOY.md` con Miguel y registrar URLs reales tras el despliegue.
+- 2026-12-14 18:58 BOT | Codex | Verificó 17/17 Vitest y 4/4 Playwright locales; añadió `e2e/smoke.spec.ts` y `docs/TEST-REPORT.md`; las respuestas reales del modelo no están disponibles sin Lambda URL | Desplegar según `docs/DEPLOY.md`, ejecutar los tres ejemplos y validar sintaxis y Quality Gate de cada respuesta real.
