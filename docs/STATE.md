@@ -1,27 +1,29 @@
 # STATE: Bug-to-Test
-Última actualización: 2026-12-14 17:55 BOT por Codex
+Última actualización: 2026-12-14 18:01 BOT por Codex
 
 ## Resumen
-Repositorio Git inicializado, con scaffold inicial Vite + React + TypeScript y dependencias instaladas.
-Bedrock ya fue probado por Miguel en us-east-1 con `amazon.nova-2-lite-v1:0`; los recursos de este proyecto aún deben crearse.
+Repositorio Git con scaffold inicial Vite + React + TypeScript y dependencias instaladas.
+Especificaciones iniciales creadas. Bedrock ya fue probado por Miguel en us-east-1 con `amazon.nova-2-lite-v1:0`; recursos del proyecto pendientes.
 
 ## Hito actual
-Bootstrap de continuidad / preparación de especificaciones.
+Documentación spec-driven; siguiente hito: slice 1 hello end-to-end.
 
 ## Hecho
-- Scaffold Vite + React + TypeScript preexistente; Git se inicializó sin commits.
-- AGENTS.md, CLAUDE.md, GEMINI.md, STATE.md, 05-tasks.md y .gitignore preparados para continuidad.
+- Bootstrap de continuidad registrado en `01cb5dc`.
+- Contexto AWS registrado en `66c996b`.
+- Creados `00-fuente-de-verdad.md`, `01-requirements.md`, `02-design.md`, `03-methodology.md`, `04-demo-script.md` y `05-tasks.md`.
 
 ## En progreso
-- Documentación de especificaciones y creación de recursos AWS nuevos para Bug-to-Test.
+- Implementación del slice 1; documentación inicial lista y registrada en este relevo.
 
 ## SIGUIENTE PASO EXACTO
-Crear `docs/00-fuente-de-verdad.md` usando el contrato de `docs/PLAYBOOK.md` y registrar allí las decisiones cerradas.
+Implementar y desplegar el slice 1 hello end-to-end (UI → Lambda → Bedrock) antes de las 18:30 BOT.
 
 ## Bloqueos / preguntas
-- `docs/00-fuente-de-verdad.md` no existe todavía; el contrato y las decisiones iniciales se tomaron de la sección 2 de `docs/PLAYBOOK.md`.
 - Lambda, Amplify y rol IAM propios del proyecto están pendientes; no reutilizar código de proyectos anteriores.
-- No hay URL pública de demo ni recursos AWS registrados.
+- No hay URL pública de demo; no se ha verificado el límite p95 de latencia objetivo.
+- RF-06: el contrato no define cómo entregar la URL prefirmada al cliente; resolverlo antes de implementar descarga.
+- `quality_gate.total` se fija en 5, una por cada regla del gate; la muestra de AGENTS.md se alineó.
 
 ## URLs y recursos (sin secretos)
 - Repo: URL no disponible.
@@ -29,4 +31,4 @@ Crear `docs/00-fuente-de-verdad.md` usando el contrato de `docs/PLAYBOOK.md` y r
 - Lambda Function URL: por crear.
 
 ## Log de relevo
-- 2026-12-14 17:55 BOT | Codex | Registró el acceso confirmado a Bedrock, `MODEL_ID` y la creación desde cero de recursos del proyecto | Crear la fuente de verdad a partir del playbook.
+- 2026-12-14 18:01 BOT | Codex | Redactó especificaciones, diseño, metodología, demo y tareas; registró cinco checks y bloqueó la descarga hasta cerrar contrato | Implementar el slice 1 hello end-to-end.

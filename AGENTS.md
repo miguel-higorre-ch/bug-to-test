@@ -35,11 +35,13 @@ Respuesta `200`:
   "playwright_test": "string (TypeScript)",
   "quality_gate": {
     "passed": 4,
-    "total": 4,
+    "total": 5,
     "checks": [{ "name": "string", "ok": true }]
   }
 }
 ```
+
+`quality_gate.total` corresponde a las cinco reglas definidas a continuación.
 
 Errores: `400 { "error": "Entrada inválida" }`; `500 { "error": "No se pudo generar. Intenta de nuevo." }`.
 
