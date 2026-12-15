@@ -1,11 +1,11 @@
 # STATE: Bug-to-Test
-Última actualización: 2026-12-14 21:15 BOT por OpenCode
+Última actualización: 2026-12-14 21:27 BOT por OpenCode
 
 ## Resumen
-Bug-to-Test está desplegado y operativo en AWS. Frontend React/Vite en AWS Amplify (`https://main.d1czw7qrqc2f4t.amplifyapp.com`), backend Lambda Node.js 22 con Function URL y Amazon Bedrock Converse API (Nova 2 Lite, `us.amazon.nova-2-lite-v1:0`) en `us-east-1`. Los tres ejemplos precargados se verificaron contra el modelo real por Function URL y desde la UI; los Quality Gate variaron entre 3/4 y 4/4 y el gate marcó **Draft** cuando detectó selectores frágiles. 17/17 Vitest, 11/11 Playwright locales, build y lint verdes. Presupuesto AWS de $10/mes con alertas al 50/80/100% configurado. Quedan la latencia p95, el video y el envío.
+Bug-to-Test está desplegado y operativo en AWS. Frontend React/Vite en AWS Amplify (`https://main.d1czw7qrqc2f4t.amplifyapp.com`), backend Lambda Node.js 22 con Function URL y Amazon Bedrock Converse API (Nova 2 Lite, `us.amazon.nova-2-lite-v1:0`) en `us-east-1`. Los tres ejemplos precargados se verificaron contra el modelo real por Function URL y desde la UI; los Quality Gate variaron entre 3/4 y 4/4 y el gate marcó **Draft** cuando detectó selectores frágiles. 17/17 Vitest, 11/11 Playwright locales, build y lint verdes. Presupuesto AWS de $10/mes con alertas al 50/80/100% configurado. El checklist de envío y el guion de demo están listos; quedan la pasada manual en incógnito/móvil, la latencia p95, grabar/subir el video y enviar.
 
 ## Hito actual
-Despliegue completo, demo pública verificada y tres ejemplos probados contra el modelo real. Funcionalidad congelada; solo quedan la latencia p95 y los entregables (video y envío).
+Despliegue completo, demo pública verificada y tres ejemplos probados contra el modelo real. Funcionalidad congelada; solo quedan la pasada manual, la latencia p95 y los entregables (video y envío).
 
 ## Hecho
 - Bootstrap de continuidad registrado en `01cb5dc`.
@@ -49,10 +49,10 @@ Despliegue completo, demo pública verificada y tres ejemplos probados contra el
 - Los otros dos ejemplos también se ejecutaron contra el modelo real: «Unexpected API error» (modo API) devolvió 200 y Quality Gate 4/4 por Function URL y en la UI; «Mobile save button» devolvió 200 y 4/4 por Function URL, y una ejecución posterior en la UI devolvió 3/4 (la salida del modelo varía). Los tests de 8 y 10 líneas fueron aceptados por `npx playwright test --list`.
 
 ## En progreso
-- Medición de latencia p95; video de 4 minutos y envío.
+- Checklist de envío (`docs/SUBMISSION-CHECKLIST.md`) y guion de demo (`docs/04-demo-script.md`) listos; falta la pasada manual en incógnito/móvil, la latencia p95, grabar/subir el video y completar el envío.
 
 ## SIGUIENTE PASO EXACTO
-Medir la latencia de una generación real, grabar el video de 4 minutos según `docs/04-demo-script.md` y completar el envío con `docs/05-tasks.md`.
+Abrir la URL pública en incógnito y en móvil, grabar el video de 4:00 con `docs/04-demo-script.md`, subirlo, verificar el enlace sin sesión y enviar antes de las 23:29 BOT; marcar cada casilla de `docs/SUBMISSION-CHECKLIST.md`.
 
 ## Bloqueos / preguntas
 - El correo de contacto de la cuenta AWS apareció vacío en la API; el presupuesto usa el correo indicado por Miguel (no guardado en el repo). La suscripción `EMAIL` queda pendiente de que Miguel confirme el enlace que envíe AWS.
@@ -87,3 +87,4 @@ Medir la latencia de una generación real, grabar el video de 4 minutos según `
 - 2026-12-14 21:15 BOT | OpenCode | Verificó la demo pública (UI → Lambda → Bedrock) con el escenario del carrito: Quality Gate 3/4 (falla «Uses semantic selectors»), test real con sintaxis válida en Playwright; actualizó README con URL viva y documentación | Probar los ejemplos API y móvil, grabar el video y enviar.
 - 2026-12-14 21:20 BOT | OpenCode | Verificó los tres ejemplos contra el modelo real por Function URL y UI: carrito 3/4 (Draft por selectores CSS), API 4/4 y móvil 4/4/3/4; los tres tests generados son válidos en `playwright test --list`. Documentó la variabilidad y cerró RF-04/RF-07 | Revisión móvil, latencia p95, video y envío.
 - 2026-12-14 21:22 BOT | OpenCode | Verificó la URL pública a 320, 390 y 768 px sin overflow ni errores de consola; actualizó informe, README y estado final | Medir latencia p95, grabar video y enviar.
+- 2026-12-14 21:27 BOT | OpenCode | Creó `docs/SUBMISSION-CHECKLIST.md` con las ocho verificaciones de envío y reescribió `docs/04-demo-script.md` con tiempos por sección y frases literales para los primeros 30 segundos | Pasada manual en incógnito/móvil, grabar/subir el video y enviar antes de 23:29 BOT.

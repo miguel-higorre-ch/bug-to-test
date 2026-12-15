@@ -12,8 +12,9 @@ Leyenda: `[ ]` pendiente, `[~]` en progreso, `[x]` hecho, `[!]` bloqueado.
 | [x] | P0 | RNF-04, RNF-05 | Crear `docs/DEPLOY.md` con pasos verificables para Bedrock, IAM/Lambda, Amplify, seguridad, presupuesto y smoke final | — | 18:37–18:42 |
 | [x] | P0 | RF-04, RF-07 | Unitarias y smoke local completados; demo pública verificada con los tres ejemplos contra el modelo real y sintaxis validada; carrito 3/4 (Draft), API 4/4, móvil 4/4/3/4 | 40 | 20:40–21:20 |
 | [x] | P0 | RNF-04, RNF-05, RNF-06 | Verificación de deploy público y revisión de seguridad final: Amplify, Lambda, CORS restringido, presupuesto y README con URL viva | 40 | 21:20–22:00 |
-| [ ] | P0 | — | Grabar video de demo de 4 minutos | 30 | 22:00–22:30 |
-| [ ] | P0 | — | Subir video, probar enlaces y completar envío | 60 | 22:30–23:30 |
+| [x] | P0 | Entregables | Crear `docs/SUBMISSION-CHECKLIST.md` con las ocho verificaciones de envío y ajustar `docs/04-demo-script.md` con tiempos por sección y frases literales | 10 | 21:25–21:35 |
+| [ ] | P0 | — | Grabar video de demo de 4 minutos con `docs/04-demo-script.md` (máximo 5:00) | 30 | 22:00–22:30 |
+| [ ] | P0 | — | Subir video, verificar el enlace sin sesión y completar el envío con `docs/SUBMISSION-CHECKLIST.md` | 60 | 22:30–23:30 |
 | [ ] | P0 | — | Reserva para bloqueos críticos; no añadir funciones | 29 | 23:30–23:59 |
 
 ## Pruebas SDET
