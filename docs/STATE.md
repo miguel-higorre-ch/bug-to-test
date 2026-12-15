@@ -1,11 +1,11 @@
 # STATE: Bug-to-Test
-Última actualización: 2026-12-14 20:15 BOT por OpenCode
+Última actualización: 2026-12-14 20:25 BOT por OpenCode
 
 ## Resumen
-Backend Node.js 22, rediseño UI/UX y README final en inglés implementados. 17 pruebas Vitest y 11 pruebas Playwright pasan; `npm run build`, `npm run lint` y la verificación responsive local están verdes. La sesión AWS CLI está autenticada en `us-east-1`; Bedrock respondió `BEDROK_OK` con el inference profile `us.amazon.nova-2-lite-v1:0`. `docs/TEST-REPORT.md` registra cobertura y bloqueos. El despliegue de IAM/Lambda/Amplify está en curso.
+Backend Node.js 22, rediseño UI/UX y README final en inglés implementados. 17 pruebas Vitest y 11 pruebas Playwright pasan; `npm run build`, `npm run lint` y la verificación responsive local están verdes. La sesión AWS CLI está autenticada en `us-east-1`; el rol IAM, Lambda Node.js 22 y Function URL están creados. Bedrock respondió `BEDROK_OK` con el inference profile y la Function URL devolvió `400` para entrada inválida y `200` con Quality Gate 4/4 para una generación real. Falta Amplify y el presupuesto.
 
 ## Hito actual
-AWS disponible y modelo validado; pendiente crear rol IAM, Lambda Node.js 22, Function URL y app Amplify para publicar la demo.
+API desplegada y validada; pendiente publicar la UI en Amplify, restringir CORS, configurar el budget y verificar la demo pública.
 
 ## Hecho
 - Bootstrap de continuidad registrado en `01cb5dc`.
@@ -38,12 +38,15 @@ AWS disponible y modelo validado; pendiente crear rol IAM, Lambda Node.js 22, Fu
 - Capturas reales en `docs/assets/`: workspace de escritorio y resultado generado; la segunda usa una respuesta simulada y así se declara en el README.
 - Para el despliegue se migró Lambda a Node.js 22 y se fijó `MODEL_ID=us.amazon.nova-2-lite-v1:0`; el ID base fue rechazado para on-demand y el inference profile respondió `BEDROK_OK` en `us-east-1`.
 - Verificado que `bug-to-test-lambda-role`, `bug-to-test-api` y la app Amplify `bug-to-test` no existían antes de crearlos.
+- Creado `bug-to-test-lambda-role` con `AWSLambdaBasicExecutionRole` y política inline `bedrock:InvokeModel` para el inference profile y los modelos de `us-east-1`, `us-east-2` y `us-west-2`.
+- Empaquetado `backend/` con dependencias de producción y creada `bug-to-test-api` con runtime `nodejs22.x`, handler `handler.handler`, timeout 60 s, memoria 512 MB y `MODEL_ID=us.amazon.nova-2-lite-v1:0`.
+- Creada Function URL auth NONE y ambas declaraciones de invocación pública; la Function URL respondió `400 {"error":"Entrada inválida"}` y `200` con título, severidad, Quality Gate 4/4, 5 checks, 3 missing_info y test de 19 líneas en una invocación real a Bedrock.
 
 ## En progreso
-- Creación del rol IAM, Lambda Node.js 22 y Function URL; después Amplify con GitHub App, CORS y verificación en la URL pública.
+- Publicar la UI en Amplify con GitHub App; después configurar `VITE_API_URL`, restringir CORS y verificar la demo.
 
 ## SIGUIENTE PASO EXACTO
-Crear el rol `bug-to-test-lambda-role` con `AWSLambdaBasicExecutionRole` y la política de `bedrock:InvokeModel` para el inference profile; empaquetar `backend/` y crear `bug-to-test-api` con runtime `nodejs22.x`; después Function URL y Amplify.
+Miguel debe autorizar la GitHub App de Amplify y crear la app `bug-to-test` para el repo `miguel-higorre-ch/bug-to-test`, rama `main`; luego configurar `VITE_API_URL` con la Function URL, desplegar, restringir CORS al dominio Amplify y verificar los tres ejemplos.
 
 ## Bloqueos / preguntas
 - Lambda, Amplify y rol IAM propios del proyecto están en creación; no reutilizar código de proyectos anteriores.
