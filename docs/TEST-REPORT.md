@@ -16,7 +16,7 @@ Fecha: 2026-12-14 (BOT)
 | `npm run build` | Pasa | `tsc -b && vite build` completó sin errores. |
 | `npm run lint` | Pasa | `oxlint` sin hallazgos. |
 | Playwright: carga, ejemplos, modos, validación y resultados | Pasa | 11/11 pruebas en Chromium: landing, ejemplo sin auto-generar, persistencia de modo al cambiar entrada, validación vacía, límite de 4000 con contexto, carga + secciones + readiness + Quality Gate, apertura de contexto desde missing info, copiar/descargar, URL inválida, ticket + contexto en `input` y error de red. |
-| Responsive sin overflow horizontal | Pasa | Verificado a 320, 390, 768 y 1440 px en landing, contexto abierto y resultados. |
+| Responsive sin overflow horizontal | Pasa | Verificado a 320, 390, 768 y 1440 px en local, y en la URL pública a 320, 390 y 768 px sin overflow ni errores de consola. |
 | Tres ejemplos reales contra el modelo | Pasa | Carrito: 3/4 en dos invocaciones por Function URL y en la UI; falla «Uses semantic selectors» (`.cart-total`, `.cart-item`) y readiness **Draft**. API: 4/4 por Function URL y en la UI. Móvil: 4/4 por Function URL y 3/4 en una ejecución posterior de la UI; la salida varía entre invocaciones. |
 | Sintaxis de los tests generados por el modelo | Pasa | Los tres tests reales (carrito 26 líneas, API 8, móvil 10) fueron aceptados por `npx playwright test --list` (`1 test in 1 file` cada uno), sin errores de sintaxis. |
 | Demo pública en AWS | Pasa | `https://main.d1czw7qrqc2f4t.amplifyapp.com` generó el reporte desde la UI con Lambda + Bedrock reales; CORS restringido al dominio Amplify con preflight 200; entrada inválida devuelve 400. |
@@ -67,7 +67,7 @@ Para reproducir el smoke test, usar los tres ejemplos en la URL pública. El E2E
 
 ## Casos manuales pendientes
 
-- Revisar visualmente la URL pública en desktop y móvil, y medir latencia p95 con respuestas reales.
+- Revisar visualmente capturas móviles si se incluyen en el video, y medir latencia p95 con respuestas reales.
 - Decidir si el video ejecutará un test generado contra una app objetivo real o si solo mostrará el artefacto; no fingir una ejecución.
 - Confirmar la suscripción de alertas del presupuesto desde el correo que envíe AWS.
 
