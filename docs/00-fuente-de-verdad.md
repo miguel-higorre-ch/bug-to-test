@@ -79,7 +79,7 @@ Este documento manda si otro documento contradice estas decisiones. Registrar aq
 - Deadline 11:59 PM BOT; congelamiento de funcionalidades 8:00 PM. Priorizar el flujo público funcional.
 - Cuenta AWS Free Tier: vigilar cuota, costos y límites; no crear AWS Organization.
 - Nunca guardar secretos, ARN reales, IDs de cuenta ni datos personales en el repo, logs visibles o demo. Usar solo datos públicos/de prueba.
-- Function URL limita entrada a 4000 caracteres; CORS solo para el origen de Amplify cuando se conozca.
+- Function URL limita entrada a 4000 caracteres; CORS restringido a los orígenes públicos de Amplify.
 
 ## Glosario
 
@@ -97,3 +97,4 @@ Este documento manda si otro documento contradice estas decisiones. Registrar aq
 | 2026-12-14 19:40 | Se aplica `docs/improvements/web-ui-improvements.md`: UI en inglés, componentes reutilizables, entrada por descripción o ticket, contexto opcional compuesto en `input`, estado de generación honesto, resultados por secciones con readiness derivado y visor de código con copiar/descargar. El prompt y los nombres de checks del Quality Gate pasan a inglés; los mensajes del contrato API siguen en español. OpenAPI queda fuera de alcance. |
 | 2026-12-14 19:55 | Se publica el README final en inglés para el jurado, con capturas reales, arquitectura Mermaid, tabla de servicios AWS, casos de uso, guía local/deploy, limitaciones y seguridad. Los documentos internos permanecen en español. |
 | 2026-12-14 20:15 | Para el despliegue se migra Lambda a Node.js 22 (Node.js 20 está deprecated) y se fija `MODEL_ID=us.amazon.nova-2-lite-v1:0`. El ID base `amazon.nova-2-lite-v1:0` fue rechazado para on-demand; el inference profile regional respondió `BEDROK_OK` en `us-east-1`. |
+| 2026-12-14 21:15 | Se despliega el MVP en AWS: Amplify con GitHub App (rama `main`, Node.js 22), Lambda Node.js 22 con Function URL, CORS restringido al dominio de Amplify, Bedrock Nova 2 Lite con inference profile y presupuesto de $10/mes. Demo pública: `https://main.d1czw7qrqc2f4t.amplifyapp.com`. El smoke real del carrito devolvió Quality Gate 3/4 y el test generado fue aceptado por Playwright; el gate marcó Draft por selectores CSS. |

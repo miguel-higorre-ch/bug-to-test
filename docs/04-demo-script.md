@@ -11,4 +11,4 @@
 | 2:55–3:35 | **Ejecución:** en terminal, ejecutar el test generado contra la app de prueba y mostrar que reproduce el bug. Mantener visibles solo datos públicos/de prueba. |
 | 3:35–4:00 | **Cierre:** «El resultado reduce ambigüedad y entrega una prueba verificable. El Quality Gate señala problemas antes de que el test llegue al equipo.» |
 
-**Preparación:** abrir la URL pública y terminal antes de grabar; tener un bug reproducible, dependencias instaladas y la app de prueba disponible. Si una llamada en vivo falla, no fingirla: mostrar resultado previamente generado y explicar que es una captura de respaldo. Video máximo 5 minutos.
+**Preparación:** abrir la URL pública `https://main.d1czw7qrqc2f4t.amplifyapp.com` y una terminal antes de grabar; tener un bug reproducible, dependencias instaladas y la app de prueba disponible. Si una llamada en vivo falla, no fingirla: mostrar resultado previamente generado y explicar que es una captura de respaldo. Si el Quality Gate sale 3/4 y marca Draft, mostrarlo como el gate detectando selectores frágiles, no ocultarlo. Video máximo 5 minutos.

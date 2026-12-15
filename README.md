@@ -2,7 +2,7 @@
 
 **Turn an incomplete bug report into a structured, executable Playwright test.**
 
-[![Live demo](https://img.shields.io/badge/live%20demo-pending%20AWS%20deployment-orange)](#demo)
+[![Live demo](https://img.shields.io/badge/live%20demo-online-brightgreen)](https://main.d1czw7qrqc2f4t.amplifyapp.com)
 [![Tests](https://img.shields.io/badge/tests-17%20unit%20%2B%2011%20E2E-brightgreen)](#verification)
 [![Quality Gate](https://img.shields.io/badge/Quality%20Gate-4%20blocking%20checks-6f42c1)](#what-makes-it-different)
 [![GitHub](https://img.shields.io/badge/GitHub-source-181717?logo=github)](https://github.com/miguel-higorre-ch/bug-to-test)
@@ -11,13 +11,9 @@ Built for the **Código Facilito × AWS Hackathon — Challenge 5: Workplace pro
 
 ## Demo
 
-The public AWS Amplify deployment is **pending**: Lambda, Amplify, and the IAM role have not been provisioned in the AWS account yet. The application is fully implemented and verified locally; the deployment runbook is in [`docs/DEPLOY.md`](docs/DEPLOY.md).
+**Live:** https://main.d1czw7qrqc2f4t.amplifyapp.com
 
-When the Amplify URL is available, it will replace this placeholder:
-
-```text
-https://<amplify-app-domain>.amplifyapp.com
-```
+The public demo runs on AWS Amplify and calls a Lambda Function URL backed by Amazon Bedrock (Nova 2 Lite) in `us-east-1`. It is stateless and intended for test data only. The live path was smoke-tested end to end through the browser: UI → Lambda → Bedrock → structured report and Playwright test.
 
 ## Problem and solution
 
@@ -123,6 +119,7 @@ The UI opens at `http://localhost:5173`. The unit and E2E suites run without AWS
 | `npm run test:e2e` | 11 Playwright tests for the landing page, examples, validation, loading, results, copy/download, URL validation, error handling, and request composition. Starts Vite automatically. |
 | `npm run lint` | Static linting with oxlint. |
 | `npm run build` | TypeScript compilation and a production Vite build. |
+| Live AWS smoke test | Public URL → Lambda → Bedrock (Nova 2 Lite) verified with the cart-total scenario. The model returned a 26-line Playwright test accepted by `playwright test --list`; the Quality Gate scored 3/4 and surfaced the fragile CSS selectors as **Draft**. |
 
 ## Deploy to AWS
 
@@ -137,15 +134,15 @@ The full checklist, including IAM policy details and CORS rules, is in [`docs/DE
 
 ### Current limitations
 
-- **The public demo is not deployed yet.** AWS resources must be created in the account; the application has been verified locally with mocked API responses.
+- **The demo depends on Bedrock availability.** Model or quota errors surface as a generic server error; there is no offline mode or queued retry.
 - **Generated scripts are drafts.** Bug-to-Test does not execute them against the target application. Selectors and test data may need adjustment, and the UI states this explicitly.
-- **No real-model regression run is published yet.** Bedrock was verified separately; a public end-to-end run against the three examples is pending deployment.
+- **The live model is smoke-tested manually, not in CI.** The public demo was verified end to end with the cart-total scenario; the E2E suite mocks the API, so the other examples are not automatically regression-tested against Bedrock.
 - **OpenAPI import is not supported.** It requires a new backend contract; the UI discloses the limitation and suggests pasting the relevant operation.
 - **No accounts, history, or persistence.** Each request is stateless; there is no login, saved report, or project workspace. The UI is English-only.
 
 ### Future work
 
-- Publish the AWS demo and run real-model smoke tests in CI.
+- Run the three examples against the live model in CI and record the results.
 - Execute generated tests against a seeded target app and report pass/fail evidence.
 - Add OpenAPI ingestion with a versioned backend contract.
 - Add report history, team sharing, and adapters for Cypress or pytest.
@@ -153,11 +150,11 @@ The full checklist, including IAM policy details and CORS rules, is in [`docs/DE
 
 ## Security and data handling
 
-- **No secrets in the repository.** There are no credentials, account IDs, or real ARNs in the source, documentation, or screenshots; deployment uses placeholders and local configuration.
+- **No secrets in the repository.** There are no credentials, account IDs, or real ARNs in the source, documentation, or screenshots; deployment output stays in the AWS account.
 - **Test data only.** The three scenarios are fictional examples. Do not paste production data, customer records, or personal information into a public demo.
 - **Public configuration is explicit.** `VITE_API_URL` is a public frontend build value, never a secret. Bedrock credentials are provided by the Lambda IAM role; `MODEL_ID` is set as a Lambda environment variable.
-- **Least privilege and bounded input.** The deployment plan uses a Lambda role limited to the required model and logs, restricts Function URL CORS to the Amplify origin, and enforces the 4,000-character limit in both the UI and the handler.
-- **No storage surface.** ZIP files are created client-side with JSZip; the MVP does not use S3 or a database.
+- **Least privilege and bounded input.** The Lambda role is limited to the required model resources and CloudWatch Logs, Function URL CORS allows only the Amplify origin, and the 4,000-character limit is enforced in both the UI and the handler.
+- **No storage surface.** Requests are not persisted; ZIP files are created client-side with JSZip, and the MVP does not use S3 or a database. Prompts sent to Bedrock are subject to the account's Bedrock data-handling settings.
 
 ---
 

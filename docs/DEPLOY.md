@@ -5,7 +5,7 @@
 **MODEL_ID de despliegue:** `us.amazon.nova-2-lite-v1:0` (inference profile regional)
 
 **Runtime Lambda:** Node.js 22
-**Estado al 2026-12-14 20:15:** el repo está en GitHub y la sesión AWS CLI está autenticada. Bedrock respondió `BEDROK_OK` con el inference profile; IAM, Lambda y Amplify se configuran a continuación. No pegar claves, IDs de cuenta o ARN reales en el repo, capturas o video.
+**Estado al 2026-12-14 21:15:** desplegado y verificado. Demo pública: `https://main.d1czw7qrqc2f4t.amplifyapp.com`. Rol IAM, Lambda Node.js 22, Function URL, CORS restringido, app Amplify con GitHub App y presupuesto de $10/mes creados. El smoke real y sus limitaciones están en `docs/TEST-REPORT.md`. Esta guía se conserva como runbook reproducible; no pegar claves, IDs de cuenta o ARN reales en el repo, capturas o video.
 
 ## 0. Preparar la cuenta y la región
 
@@ -99,6 +99,7 @@ frontend:
   phases:
     preBuild:
       commands:
+        - nvm use 22
         - npm ci
     build:
       commands:
@@ -112,9 +113,9 @@ frontend:
       - node_modules/**/*
 ```
 
-- [ ] En Amplify → **App settings → Environment variables**, rama `main`, añadir `VITE_API_URL` con la Function URL (solo origen, sin `/generate` ni slash final). La UI añade `/generate` al llamar.
+- [ ] En Amplify → **App settings → Environment variables**, rama `main`, añadir `VITE_API_URL` con la **Function URL de Lambda** (solo origen, sin `/generate` ni slash final). La UI añade `/generate` al llamar. **No usar la URL de Amplify**: si `VITE_API_URL` apunta a `*.amplifyapp.com`, la app se llama a sí misma y la generación falla.
 - [ ] Guardar y desplegar `main`. Si se modifica una variable, iniciar un nuevo build; Vite incorpora `VITE_*` durante el build y ese valor será visible en el JavaScript público. `VITE_API_URL` es configuración pública, nunca pongas secretos con prefijo `VITE_`. [Conectar GitHub](https://docs.aws.amazon.com/amplify/hosting/userguide/setting-up-GitHub-access.html), [build settings](https://docs.aws.amazon.com/amplify/latest/userguide/build-settings.html), [variables de entorno](https://docs.aws.amazon.com/amplify/latest/userguide/environment-variables.html).
-- [ ] Copiar la URL de Amplify y regresar a Lambda para limitar CORS a ese origen exacto. Guardar ambas URLs en `docs/STATE.md` solo cuando ya sean públicas y verificadas.
+- [ ] Copiar la URL de Amplify y regresar a Lambda para limitar CORS a ese origen exacto. Registrar solo la URL pública de Amplify en `docs/STATE.md`; la Function URL se queda en la variable de entorno de la rama.
 
 ## 4. S3 — opcional, fuera del MVP actual
 
@@ -129,7 +130,7 @@ El MVP genera el ZIP en el navegador; no crear bucket para esta entrega si falta
 - [ ] Revisar GitHub y el historial antes del deploy: no hay claves, tokens, datos personales, IDs de cuenta o ARN reales. Los ejemplos y reportes son datos de prueba.
 - [ ] Confirmar política IAM limitada: `bedrock:InvokeModel` sobre el modelo/profile elegido y permisos básicos de logs; ningún permiso S3 para el MVP.
 - [ ] Confirmar que handler y UI rechazan entradas mayores a 4000; no confiar solo en el contador del navegador.
-- [ ] AWS Billing → **Budgets → Create budget → Cost budget**: configurar un límite mensual que Miguel pueda cubrir y alertas al 50%, 80% y 100% de costo real y pronosticado, enviadas al correo verificado.
+- [ ] AWS Billing → **Budgets → Create budget → Cost budget**: configurar un límite mensual que Miguel pueda cubrir y alertas al 50%, 80% y 100% de costo real y pronosticado, enviadas al correo verificado. **Estado:** `bug-to-test-monthly` creado con $10 USD/mes y alertas ACTUAL >50/80/100%; la suscripción EMAIL debe confirmarse desde el enlace que envía AWS.
 - [ ] Recordar que las alertas notifican y no detienen recursos automáticamente. Revisar Cost Explorer durante la demo. [Crear un presupuesto](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-create.html).
 
 ## 6. Verificación final en incógnito
