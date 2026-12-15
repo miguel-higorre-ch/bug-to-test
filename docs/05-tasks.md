@@ -10,7 +10,7 @@ Leyenda: `[ ]` pendiente, `[~]` en progreso, `[x]` hecho, `[!]` bloqueado.
 | [x] | P0 | RF-02, RF-07, RNF-02, RNF-03 | Slice 6 implementado: validación, carga, errores, contador, responsive y accesibilidad; desplegado | 10 | 19:50–20:00 |
 | [x] | P0 | — | Scaffold Vite + React + TypeScript + Tailwind, backend ESM, Vitest, scripts, `.env.example` y README | — | 18:01–18:07 |
 | [x] | P0 | RNF-04, RNF-05 | Crear `docs/DEPLOY.md` con pasos verificables para Bedrock, IAM/Lambda, Amplify, seguridad, presupuesto y smoke final | — | 18:37–18:42 |
-| [~] | P0 | RF-04, RF-07 | Unitarias y smoke local completados; demo pública verificada con el escenario carrito (Quality Gate 3/4 y sintaxis válida); faltan los ejemplos API y móvil contra el modelo desplegado | 40 | 20:40–21:20 |
+| [x] | P0 | RF-04, RF-07 | Unitarias y smoke local completados; demo pública verificada con los tres ejemplos contra el modelo real y sintaxis validada; carrito 3/4 (Draft), API 4/4, móvil 4/4/3/4 | 40 | 20:40–21:20 |
 | [x] | P0 | RNF-04, RNF-05, RNF-06 | Verificación de deploy público y revisión de seguridad final: Amplify, Lambda, CORS restringido, presupuesto y README con URL viva | 40 | 21:20–22:00 |
 | [ ] | P0 | — | Grabar video de demo de 4 minutos | 30 | 22:00–22:30 |
 | [ ] | P0 | — | Subir video, probar enlaces y completar envío | 60 | 22:30–23:30 |
@@ -21,7 +21,7 @@ Leyenda: `[ ]` pendiente, `[~]` en progreso, `[x]` hecho, `[!]` bloqueado.
 | Estado | Prioridad | Requisito | Tarea | Est. min | Bloque BOT |
 |---|---|---|---|---:|---|
 | [x] | P0 | RF-04, RF-07 | Verificar cobertura Vitest de las cinco reglas y parseo; añadir smoke Playwright local; documentar resultados | 40 | 18:44–18:58 |
-| [~] | P0 | RF-04, RF-07 | Ejecutar los tres ejemplos contra Bedrock desplegado, anotar cada Quality Gate y validar sintaxis del test generado | — | 1/3 en vivo (carrito); faltan API y móvil |
+| [x] | P0 | RF-04, RF-07 | Ejecutar los tres ejemplos contra Bedrock desplegado, anotar cada Quality Gate y validar sintaxis del test generado | — | 3/3 en vivo; tests válidos |
 | [x] | P1 | UI | Aplicar jerarquía visual, tarjetas accesibles UI/API, ejemplos visuales, estado de borrador y README actualizado | 30 | 19:00–19:20 |
 | [x] | P1 | UI/UX | Aplicar rediseño completo de `docs/improvements/web-ui-improvements.md`: UI en inglés, componentes reutilizables, entrada por ticket, contexto opcional, progreso honesto, resultados por secciones y readiness | 40 | 19:20–19:40 |
 | [x] | P0 | UI, RF-08 | Actualizar smoke Playwright a la UI inglesa y añadir casos de modo persistente, validación vacía, URL inválida, ticket/contexto, copiar/descargar y resultados | 25 | 19:30–19:40 |

@@ -2,10 +2,10 @@
 Última actualización: 2026-12-14 21:15 BOT por OpenCode
 
 ## Resumen
-Bug-to-Test está desplegado y operativo en AWS. Frontend React/Vite en AWS Amplify (`https://main.d1czw7qrqc2f4t.amplifyapp.com`), backend Lambda Node.js 22 con Function URL y Amazon Bedrock Converse API (Nova 2 Lite, `us.amazon.nova-2-lite-v1:0`) en `us-east-1`. La demo pública se verificó de punta a punta desde el navegador: UI → Lambda → Bedrock → reporte estructurado y test Playwright. 17/17 Vitest, 11/11 Playwright locales, build y lint verdes. Presupuesto AWS de $10/mes con alertas al 50/80/100% configurado. Quedan por probar en vivo los ejemplos API y móvil, y grabar/enviar el video.
+Bug-to-Test está desplegado y operativo en AWS. Frontend React/Vite en AWS Amplify (`https://main.d1czw7qrqc2f4t.amplifyapp.com`), backend Lambda Node.js 22 con Function URL y Amazon Bedrock Converse API (Nova 2 Lite, `us.amazon.nova-2-lite-v1:0`) en `us-east-1`. Los tres ejemplos precargados se verificaron contra el modelo real por Function URL y desde la UI; los Quality Gate variaron entre 3/4 y 4/4 y el gate marcó **Draft** cuando detectó selectores frágiles. 17/17 Vitest, 11/11 Playwright locales, build y lint verdes. Presupuesto AWS de $10/mes con alertas al 50/80/100% configurado. Quedan la revisión visual móvil, la latencia p95, el video y el envío.
 
 ## Hito actual
-Despliegue completo y demo pública verificada. Funcionalidad congelada; solo quedan verificaciones manuales y entregables (video y envío).
+Despliegue completo, demo pública verificada y tres ejemplos probados contra el modelo real. Funcionalidad congelada; solo quedan la revisión visual móvil, la latencia p95 y los entregables (video y envío).
 
 ## Hecho
 - Bootstrap de continuidad registrado en `01cb5dc`.
@@ -46,13 +46,13 @@ Despliegue completo y demo pública verificada. Funcionalidad congelada; solo qu
 - CORS de la Function URL restringido a `https://main.d1czw7qrqc2f4t.amplifyapp.com` y `https://d1czw7qrqc2f4t.amplifyapp.com`; preflight `OPTIONS` 200 con `Access-Control-Allow-Origin`, `Access-Control-Allow-Methods: POST` y `Access-Control-Allow-Headers: content-type` correctos.
 - Presupuesto `bug-to-test-monthly` de $10 USD/mes con tres notificaciones `ACTUAL` (>50%, >80%, >100%) y suscriptor `EMAIL` (correo fuera del repo; Miguel debe confirmar la suscripción).
 - Verificación pública del 2026-12-14 21:12 BOT: la UI en Amplify generó con el modelo real el escenario del carrito; título «Cart total not updating when product quantity is set to zero», Quality Gate 3/4 y readiness **Draft** porque falló «Uses semantic selectors» (el modelo generó selectores CSS `.cart-total`/`.cart-item`). El test real de 26 líneas fue reconocido por `npx playwright test --list` (1 test, sin errores de sintaxis). Repetido por Function URL: 200 y 3/4 con la misma regla fallida.
+- Los otros dos ejemplos también se ejecutaron contra el modelo real: «Unexpected API error» (modo API) devolvió 200 y Quality Gate 4/4 por Function URL y en la UI; «Mobile save button» devolvió 200 y 4/4 por Function URL, y una ejecución posterior en la UI devolvió 3/4 (la salida del modelo varía). Los tests de 8 y 10 líneas fueron aceptados por `npx playwright test --list`.
 
 ## En progreso
-- Verificación en vivo de los ejemplos «Unexpected API error» (modo API) y «Mobile save button» (modo UI); revisión visual móvil de la URL pública y medición de latencia p95.
-- Video de 4 minutos y envío.
+- Revisión visual móvil de la URL pública y medición de latencia p95; video de 4 minutos y envío.
 
 ## SIGUIENTE PASO EXACTO
-Ejecutar los ejemplos «Unexpected API error» (modo API) y «Mobile save button» (modo UI) en `https://main.d1czw7qrqc2f4t.amplifyapp.com`, registrar para cada uno el Quality Gate y validar la sintaxis del test generado con Playwright. Después grabar el video y completar el envío según `docs/05-tasks.md`.
+Revisar `https://main.d1czw7qrqc2f4t.amplifyapp.com` en un viewport móvil, medir la latencia de una generación real y grabar el video de 4 minutos según `docs/04-demo-script.md`; después completar el envío con `docs/05-tasks.md`.
 
 ## Bloqueos / preguntas
 - El correo de contacto de la cuenta AWS apareció vacío en la API; el presupuesto usa el correo indicado por Miguel (no guardado en el repo). La suscripción `EMAIL` queda pendiente de que Miguel confirme el enlace que envíe AWS.
@@ -85,3 +85,4 @@ Ejecutar los ejemplos «Unexpected API error» (modo API) y «Mobile save button
 - 2026-12-14 20:25 BOT | OpenCode | Creó el rol IAM, empaquetó `backend/` y creó `bug-to-test-api` Node.js 22 con Function URL; validó 400/200 reales con Quality Gate 4/4 | Crear la app Amplify con GitHub App y restringir CORS.
 - 2026-12-14 21:10 BOT | OpenCode | Configuró `VITE_API_URL`, regla SPA y CORS restringido; build 2 en `SUCCEED`; creó el presupuesto de $10/mes con alertas 50/80/100% | Verificar la demo pública de punta a punta.
 - 2026-12-14 21:15 BOT | OpenCode | Verificó la demo pública (UI → Lambda → Bedrock) con el escenario del carrito: Quality Gate 3/4 (falla «Uses semantic selectors»), test real con sintaxis válida en Playwright; actualizó README con URL viva y documentación | Probar los ejemplos API y móvil, grabar el video y enviar.
+- 2026-12-14 21:20 BOT | OpenCode | Verificó los tres ejemplos contra el modelo real por Function URL y UI: carrito 3/4 (Draft por selectores CSS), API 4/4 y móvil 4/4/3/4; los tres tests generados son válidos en `playwright test --list`. Documentó la variabilidad y cerró RF-04/RF-07 | Revisión móvil, latencia p95, video y envío.

@@ -119,7 +119,7 @@ The UI opens at `http://localhost:5173`. The unit and E2E suites run without AWS
 | `npm run test:e2e` | 11 Playwright tests for the landing page, examples, validation, loading, results, copy/download, URL validation, error handling, and request composition. Starts Vite automatically. |
 | `npm run lint` | Static linting with oxlint. |
 | `npm run build` | TypeScript compilation and a production Vite build. |
-| Live AWS smoke test | Public URL → Lambda → Bedrock (Nova 2 Lite) verified with the cart-total scenario. The model returned a 26-line Playwright test accepted by `playwright test --list`; the Quality Gate scored 3/4 and surfaced the fragile CSS selectors as **Draft**. |
+| Live AWS smoke test | All three sample scenarios were generated through the live UI against Bedrock (Nova 2 Lite). Quality Gates ranged from 3/4 to 4/4: the gate flagged fragile CSS selectors in the cart scenario and surfaced it as **Draft**. All three generated tests were accepted by `playwright test --list`. |
 
 ## Deploy to AWS
 
