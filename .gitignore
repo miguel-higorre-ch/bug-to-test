@@ -7,3 +7,5 @@ dist/
 coverage/
 .amplify/
 test-results/
+docs/*.md
+docs/improvements/
