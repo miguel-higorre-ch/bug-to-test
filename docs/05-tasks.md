@@ -26,3 +26,4 @@ Leyenda: `[ ]` pendiente, `[~]` en progreso, `[x]` hecho, `[!]` bloqueado.
 | [x] | P1 | UI/UX | Aplicar rediseño completo de `docs/improvements/web-ui-improvements.md`: UI en inglés, componentes reutilizables, entrada por ticket, contexto opcional, progreso honesto, resultados por secciones y readiness | 40 | 19:20–19:40 |
 | [x] | P0 | UI, RF-08 | Actualizar smoke Playwright a la UI inglesa y añadir casos de modo persistente, validación vacía, URL inválida, ticket/contexto, copiar/descargar y resultados | 25 | 19:30–19:40 |
 | [x] | P0 | Entregables | README final en inglés con capturas, arquitectura Mermaid, tabla de servicios AWS, tres casos de uso, guía local/deploy, limitaciones y seguridad | 20 | 19:40–19:55 |
+| [~] | P0 | RNF-04, RNF-05 | Desplegar rol IAM, Lambda Node.js 22 con `us.amazon.nova-2-lite-v1:0`, Function URL, CORS, Amplify y presupuesto de $10/mes | 60 | 20:15–21:15 |

@@ -9,8 +9,8 @@ Este documento manda si otro documento contradice estas decisiones. Registrar aq
 ## Decisiones cerradas
 
 - Frontend React + Vite + TypeScript + Tailwind en AWS Amplify.
-- Backend AWS Lambda, Node.js 20, Function URL.
-- Amazon Bedrock Converse API, Nova 2 Lite, región `us-east-1`; `MODEL_ID=amazon.nova-2-lite-v1:0` (probado por Miguel).
+- Backend AWS Lambda, Node.js 22, Function URL.
+- Amazon Bedrock Converse API, Nova 2 Lite, región `us-east-1`; `MODEL_ID=us.amazon.nova-2-lite-v1:0` (inference profile regional; el ID base no admite on-demand en esta cuenta).
 - Para el MVP, generar el `.zip` en el navegador con `bug-report.md` y `repro.spec.ts`; no usar S3 ni ampliar el contrato de API.
 - Sin base de datos, sin login. Crear Lambda, Amplify y rol IAM nuevos para este proyecto; no reutilizar código de otros proyectos.
 - El modelo no debe inventar datos: lo desconocido va a `missing_info`.
@@ -96,3 +96,4 @@ Este documento manda si otro documento contradice estas decisiones. Registrar aq
 | 2026-12-14 18:27 | Se recorta S3 del MVP: el ZIP se genera en el navegador; no se añade campo ni ruta a la API. |
 | 2026-12-14 19:40 | Se aplica `docs/improvements/web-ui-improvements.md`: UI en inglés, componentes reutilizables, entrada por descripción o ticket, contexto opcional compuesto en `input`, estado de generación honesto, resultados por secciones con readiness derivado y visor de código con copiar/descargar. El prompt y los nombres de checks del Quality Gate pasan a inglés; los mensajes del contrato API siguen en español. OpenAPI queda fuera de alcance. |
 | 2026-12-14 19:55 | Se publica el README final en inglés para el jurado, con capturas reales, arquitectura Mermaid, tabla de servicios AWS, casos de uso, guía local/deploy, limitaciones y seguridad. Los documentos internos permanecen en español. |
+| 2026-12-14 20:15 | Para el despliegue se migra Lambda a Node.js 22 (Node.js 20 está deprecated) y se fija `MODEL_ID=us.amazon.nova-2-lite-v1:0`. El ID base `amazon.nova-2-lite-v1:0` fue rechazado para on-demand; el inference profile regional respondió `BEDROK_OK` en `us-east-1`. |

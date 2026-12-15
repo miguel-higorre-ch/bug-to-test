@@ -1,8 +1,11 @@
 # Guía de despliegue manual — Bug-to-Test
 
-**Región:** `us-east-1` · **Repo:** `miguel-higorre-ch/bug-to-test` · **Rama:** `main`  
-**MODEL_ID probado por Miguel:** `amazon.nova-2-lite-v1:0`  
-**Estado al 2026-12-14:** el repo está en GitHub; aún no se han creado Lambda, rol IAM ni app Amplify. Esta guía deja cada comprobación para que Miguel la ejecute en su cuenta. No pegar claves, IDs de cuenta o ARN reales en el repo, capturas o video.
+**Región:** `us-east-1` · **Repo:** `miguel-higorre-ch/bug-to-test` · **Rama:** `main`
+
+**MODEL_ID de despliegue:** `us.amazon.nova-2-lite-v1:0` (inference profile regional)
+
+**Runtime Lambda:** Node.js 22
+**Estado al 2026-12-14 20:15:** el repo está en GitHub y la sesión AWS CLI está autenticada. Bedrock respondió `BEDROK_OK` con el inference profile; IAM, Lambda y Amplify se configuran a continuación. No pegar claves, IDs de cuenta o ARN reales en el repo, capturas o video.
 
 ## 0. Preparar la cuenta y la región
 
@@ -13,17 +16,16 @@
 
 ## 1. Amazon Bedrock — Nova 2 Lite
 
-Miguel confirmó que ya invocó Nova 2 Lite en `us-east-1`. Repetir la comprobación con la identidad que usará para el proyecto:
+El ID base `amazon.nova-2-lite-v1:0` no admite throughput on-demand en esta cuenta: Bedrock devuelve `ValidationException` y pide un inference profile. Usar el profile regional `us.amazon.nova-2-lite-v1:0`, que ya respondió `BEDROK_OK` en `us-east-1`. El profile enruta a los modelos de `us-east-1`, `us-east-2` y `us-west-2`; la política IAM debe cubrir esos recursos.
 
-- [ ] Abrir Amazon Bedrock en `us-east-1` → **Model catalog** → buscar **Amazon Nova 2 Lite** → **Open in playground**.
-- [ ] Enviar un prompt de prueba: `Responde solo: BEDROK_OK`. Comprobar que el playground devuelve respuesta.
-- [ ] Desde PowerShell con AWS CLI y credenciales configuradas, ejecutar la prueba mínima de Converse:
+- [ ] Abrir Amazon Bedrock en `us-east-1` → **Model catalog** → buscar **Amazon Nova 2 Lite** → comprobar que el modelo y el profile están disponibles.
+- [ ] Desde PowerShell con AWS CLI y credenciales configuradas, ejecutar la prueba mínima de Converse con el profile:
 
 ```powershell
-aws bedrock-runtime converse --region us-east-1 --model-id amazon.nova-2-lite-v1:0 --messages '[{"role":"user","content":[{"text":"Responde solo: BEDROK_OK"}]}]' --query "output.message.content[0].text" --output text
+aws bedrock-runtime converse --region us-east-1 --model-id us.amazon.nova-2-lite-v1:0 --messages '[{"role":"user","content":[{"text":"Responde solo: BEDROK_OK"}]}]' --inference-config '{"maxTokens":20,"temperature":0}' --query "output.message.content[0].text" --output text
 ```
 
-La salida esperada contiene `BEDROK_OK`. Para el proyecto, mantener `MODEL_ID=amazon.nova-2-lite-v1:0`, que Miguel confirmó. AWS también publica el inference profile regional de EE. UU. `us.amazon.nova-2-lite-v1:0`; si Bedrock exige un profile o responde que el ID base no se admite en esa cuenta, probar ese valor, confirmar que el resultado funciona y registrar el valor elegido aquí y en Lambda. El profile `us.` puede enrutar dentro de regiones de EE. UU.; usarlo solo si esa ruta de inferencia está permitida para el proyecto. [Modelo e IDs de Nova 2 Lite](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-2-lite.html), [Converse API para Nova](https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-converse-api.html).
+La salida debe contener `BEDROK_OK`. Mantener `MODEL_ID=us.amazon.nova-2-lite-v1:0` en Lambda. No volver al ID base: no funciona con on-demand en esta cuenta. [Modelo e IDs de Nova 2 Lite](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-2-lite.html), [Converse API para Nova](https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-converse-api.html).
 
 ### Si la llamada devuelve acceso denegado o cuota 0
 
@@ -35,9 +37,9 @@ La salida esperada contiene `BEDROK_OK`. Para el proyecto, mantener `MODEL_ID=am
 
 ### Crear el rol mínimo
 
-- [ ] IAM → **Roles → Create role** → servicio de confianza **Lambda**. Crear un rol nuevo para `bug-to-test-api`; no reutilizar roles de otro proyecto.
+- [ ] IAM → **Roles → Create role** → servicio de confianza **Lambda**. Crear un rol nuevo `bug-to-test-lambda-role`; no reutilizar roles de otro proyecto.
 - [ ] Adjuntar `AWSLambdaBasicExecutionRole` para que Lambda escriba logs de ejecución en CloudWatch.
-- [ ] Añadir una política limitada a `bedrock:InvokeModel` sobre el modelo/profilе elegido. Para el ID base, usar como recurso el ARN de foundation model de `us-east-1` correspondiente a `amazon.nova-2-lite-v1:0`; no usar `Resource: "*"`. Si se usa un inference profile, autorizar el profile y los recursos de modelo requeridos por su configuración siguiendo [permisos de inferencia cross-Region](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-prereq.html). No añadir permisos S3: el ZIP del MVP se crea localmente en el navegador.
+- [ ] Añadir una política limitada a `bedrock:InvokeModel` sobre el ARN del inference profile `us.amazon.nova-2-lite-v1:0` y los tres foundation model ARNs que usa el profile (`us-east-1`, `us-east-2`, `us-west-2`). Obtener el ARN del profile con `aws bedrock get-inference-profile --inference-profile-identifier us.amazon.nova-2-lite-v1:0`; no usar `Resource: "*"`. No añadir permisos S3: el ZIP del MVP se crea localmente en el navegador. [Permisos de inference profiles](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-prereq.html).
 - [ ] Guardar el nombre del rol en tus notas locales; no pegar su ARN en el repo.
 
 ### Crear y configurar la función
@@ -55,17 +57,17 @@ npm ci --omit=dev
 Compress-Archive -Path handler.mjs,lint.mjs,package.json,package-lock.json,node_modules -DestinationPath function.zip -Force
 ```
 
-- [ ] El runtime Node.js 20 ya está deprecated; Lambda bloquea crear/actualizarlo desde la consola. Para respetar la decisión fijada del proyecto, crear la función con AWS CLI antes del bloqueo global:
+- [ ] Crear la función con AWS CLI, runtime Node.js 22:
 
 ```powershell
-aws lambda create-function --region us-east-1 --function-name bug-to-test-api --runtime nodejs20.x --handler handler.handler --role "<ROLE_ARN>" --timeout 60 --memory-size 512 --zip-file fileb://function.zip --environment "Variables={MODEL_ID=amazon.nova-2-lite-v1:0}"
+aws lambda create-function --region us-east-1 --function-name bug-to-test-api --runtime nodejs22.x --handler handler.handler --role "<ROLE_ARN>" --timeout 60 --memory-size 512 --zip-file fileb://function.zip --environment "Variables={MODEL_ID=us.amazon.nova-2-lite-v1:0}"
 ```
 
-Reemplazar `<ROLE_ARN>` solo en la consola local; si Bedrock requirió el inference profile, cambiar el valor de `MODEL_ID`. No guardar el ARN real en archivos del repo. El comando requiere permisos `lambda:CreateFunction` y `iam:PassRole` para el rol elegido.
-- [ ] Verificar en Lambda que `Runtime=nodejs20.x`, `Handler=handler.handler`, `Timeout=60`, `Memory=512 MB` y `MODEL_ID` tenga el ID que pasó la prueba de Bedrock.
+Reemplazar `<ROLE_ARN>` solo en la consola local; no guardar el ARN real en archivos del repo. El comando requiere permisos `lambda:CreateFunction` y `iam:PassRole` para el rol elegido.
+- [ ] Verificar en Lambda que `Runtime=nodejs22.x`, `Handler=handler.handler`, `Timeout=60`, `Memory=512 MB` y `MODEL_ID=us.amazon.nova-2-lite-v1:0`.
 - [ ] En **Test**, usar evento Function URL con `body` JSON y comprobar una respuesta 200; crear también caso inválido para confirmar 400.
 
-**Aviso de runtime:** AWS marca Node.js 20 deprecated desde el 2026-04-30. Según la política vigente al escribir esta guía, Lambda programa bloquear la creación de funciones Node.js 20 el 2027-07-29 y las actualizaciones el 2027-08-31. Sigue siendo la decisión fijada por el proyecto para este despliegue; priorizar la migración a un runtime soportado antes de esos bloqueos. Comprobar el estado vigente en [política de deprecación de runtimes Lambda](https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html).
+**Runtime:** Node.js 22 es un runtime soportado por Lambda; no requiere la ruta de excepción de Node.js 20. Verificar el estado vigente en [política de deprecación de runtimes Lambda](https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html).
 
 ### Crear Function URL y CORS
 

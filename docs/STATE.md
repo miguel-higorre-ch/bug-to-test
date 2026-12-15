@@ -1,11 +1,11 @@
 # STATE: Bug-to-Test
-Última actualización: 2026-12-14 19:55 BOT por OpenCode
+Última actualización: 2026-12-14 20:15 BOT por OpenCode
 
 ## Resumen
-Backend Node.js 20, rediseño UI/UX y README final en inglés implementados. 17 pruebas Vitest y 11 pruebas Playwright pasan; `npm run build`, `npm run lint` y la verificación responsive local están verdes. `docs/TEST-REPORT.md` registra cobertura y bloqueos. `docs/DEPLOY.md` contiene la guía manual verificable. El despliegue AWS sigue pendiente por falta de sesión.
+Backend Node.js 22, rediseño UI/UX y README final en inglés implementados. 17 pruebas Vitest y 11 pruebas Playwright pasan; `npm run build`, `npm run lint` y la verificación responsive local están verdes. La sesión AWS CLI está autenticada en `us-east-1`; Bedrock respondió `BEDROK_OK` con el inference profile `us.amazon.nova-2-lite-v1:0`. `docs/TEST-REPORT.md` registra cobertura y bloqueos. El despliegue de IAM/Lambda/Amplify está en curso.
 
 ## Hito actual
-README final listo para el jurado; pendiente crear recursos AWS y verificar la demo pública.
+AWS disponible y modelo validado; pendiente crear rol IAM, Lambda Node.js 22, Function URL y app Amplify para publicar la demo.
 
 ## Hecho
 - Bootstrap de continuidad registrado en `01cb5dc`.
@@ -23,7 +23,7 @@ README final listo para el jurado; pendiente crear recursos AWS y verificar la d
 - Slice 6 añade validación de 4000 caracteres, estados de carga, errores genéricos en español, feedback, tabulación por flechas y foco accesible; commit `93f24ad`, build verde.
 - Los seis commits de UI se publicaron en `origin/main` el 2026-12-14 a las 18:34 BOT.
 - Creada `docs/DEPLOY.md` con comprobaciones para Bedrock, Lambda/IAM, Amplify, seguridad, presupuesto y los tres ejemplos; README enlaza la guía.
-- La guía contempla que Node.js 20 ya está deprecated: la consola bloquea create/update, pero AWS CLI permite creación hasta la fecha global de bloqueo indicada por la política actual.
+- La guía se actualizó a Node.js 22 y al inference profile `us.amazon.nova-2-lite-v1:0`, después de que el ID base fuera rechazado para on-demand.
 - Playwright smoke: 11/11 pasan con Chromium contra Vite local; la generación usa una respuesta simulada. `BASE_URL` permite apuntar a la URL pública.
 - `npm test`: 17/17 pasan; el set cubre las cinco reglas del linter (la regla `await` es un aviso no puntuable), JSON válido, fences y reintento único.
 - Los tres ejemplos no se probaron contra Nova 2 Lite ni se validó sintaxis de tests generados: faltan Lambda Function URL y despliegue, por lo que no hay respuestas reales. Ver `docs/TEST-REPORT.md`.
@@ -36,24 +36,25 @@ README final listo para el jurado; pendiente crear recursos AWS y verificar la d
 - Verificado sin overflow horizontal en 320, 390, 768 y 1440 px.
 - README final en inglés con one-liner, badge de demo pendiente, problema/solución, capturas reales, arquitectura Mermaid, tabla Amplify/Lambda/Bedrock/S3, contrato API, diferenciadores, tres casos de uso, ejecución local, despliegue, limitaciones, trabajo futuro y seguridad.
 - Capturas reales en `docs/assets/`: workspace de escritorio y resultado generado; la segunda usa una respuesta simulada y así se declara en el README.
+- Para el despliegue se migró Lambda a Node.js 22 y se fijó `MODEL_ID=us.amazon.nova-2-lite-v1:0`; el ID base fue rechazado para on-demand y el inference profile respondió `BEDROK_OK` en `us-east-1`.
+- Verificado que `bug-to-test-lambda-role`, `bug-to-test-api` y la app Amplify `bug-to-test` no existían antes de crearlos.
 
 ## En progreso
-- UI/UX y pruebas locales completas; esperan despliegue/verificación en Amplify con Lambda Function URL real.
+- Creación del rol IAM, Lambda Node.js 22 y Function URL; después Amplify con GitHub App, CORS y verificación en la URL pública.
 
 ## SIGUIENTE PASO EXACTO
-Ejecutar `docs/DEPLOY.md`: validar Bedrock, crear rol IAM y Lambda Node.js 20 vía CLI, crear Function URL y Amplify, y registrar URLs públicas verificadas.
+Crear el rol `bug-to-test-lambda-role` con `AWSLambdaBasicExecutionRole` y la política de `bedrock:InvokeModel` para el inference profile; empaquetar `backend/` y crear `bug-to-test-api` con runtime `nodejs22.x`; después Function URL y Amplify.
 
 ## Bloqueos / preguntas
-- Lambda, Amplify y rol IAM propios del proyecto están pendientes; no reutilizar código de proyectos anteriores.
-- No hay URL pública de demo; no se ha verificado el límite p95 de latencia objetivo.
-- Despliegue AWS no ejecutado: recursos aún no existen y esta sesión no dispone de credenciales AWS.
-- Se confirmó push a `origin/main`; no fue posible desplegar mediante Amplify porque no hay sesión AWS autenticada ni recursos creados.
-- AWS marca Node.js 20 deprecated desde 2026-04-30; la consola ya no permite crear/actualizar con ese runtime. AWS CLI todavía permite crear hasta el bloqueo programado para 2027-07-29. Planificar migración tras el hackathon según `docs/DEPLOY.md`.
+- Lambda, Amplify y rol IAM propios del proyecto están en creación; no reutilizar código de proyectos anteriores.
+- No hay URL pública de demo todavía; no se ha verificado el límite p95 de latencia objetivo.
+- La app Amplify requiere que Miguel autorice la GitHub App en la consola; no se usará un token en el chat.
+- Falta el correo de alertas para crear el presupuesto AWS de $10/mes.
 - OpenAPI no se implementó: requiere que el backend obtenga y procese la especificación; añadirlo rompería el alcance del contrato actual. La UI lo comunica y permite pegar la operación como texto.
 
 ## Despliegue manual de Lambda (pendiente)
 
-Seguir [docs/DEPLOY.md](DEPLOY.md). Resumen: `/backend` → `npm ci --omit=dev` → empaquetar `handler.mjs`, `lint.mjs`, manifiestos y `node_modules/`; crear el rol con `AWSLambdaBasicExecutionRole` más `bedrock:InvokeModel` mínimo; usar AWS CLI para crear la función Node.js 20 (runtime deprecated y bloqueado desde consola); configurar `MODEL_ID`; crear Function URL auth NONE/CORS limitado y luego enlazar Amplify.
+Seguir [docs/DEPLOY.md](DEPLOY.md). Resumen: `/backend` → `npm ci --omit=dev` → empaquetar `handler.mjs`, `lint.mjs`, manifiestos y `node_modules/`; crear el rol `bug-to-test-lambda-role` con `AWSLambdaBasicExecutionRole` más `bedrock:InvokeModel` sobre el inference profile y sus modelos; crear `bug-to-test-api` con `nodejs22.x` y `MODEL_ID=us.amazon.nova-2-lite-v1:0`; crear Function URL auth NONE/CORS limitado y luego enlazar Amplify.
 
 ## URLs y recursos (sin secretos)
 - Repo: https://github.com/miguel-higorre-ch/bug-to-test
@@ -63,7 +64,7 @@ Seguir [docs/DEPLOY.md](DEPLOY.md). Resumen: `/backend` → `npm ci --omit=dev` 
 ## Guía de despliegue
 
 - Procedimiento manual: `docs/DEPLOY.md`.
-- Modelo probado por Miguel: `amazon.nova-2-lite-v1:0`; URL Amplify y Function URL pendientes.
+- Modelo validado: `us.amazon.nova-2-lite-v1:0` (inference profile); URL Amplify y Function URL pendientes.
 
 ## Log de relevo
 - 2026-12-14 18:35 BOT | Codex | Publicó los seis commits de UI en `origin/main`; AWS no está autenticado y faltan recursos | Crear Lambda/Amplify, configurar VITE_API_URL y verificar demo pública.
@@ -72,3 +73,4 @@ Seguir [docs/DEPLOY.md](DEPLOY.md). Resumen: `/backend` → `npm ci --omit=dev` 
 - 2026-12-14 19:20 BOT | Codex | Aplicó el rediseño de interfaz acotado al flujo y API existentes; build verde; actualizó README | Desplegar UI en Amplify y revisar visualmente la URL pública cuando se creen los recursos AWS.
 - 2026-12-14 19:40 BOT | OpenCode | Aplicó el rediseño completo de `docs/improvements/web-ui-improvements.md`: UI y salida en inglés, entrada por descripción o ticket, contexto opcional compuesto en `input`, resultados por secciones, readiness y 11 E2E verdes; OpenAPI queda fuera de alcance | Desplegar según `docs/DEPLOY.md` y probar los tres ejemplos contra Bedrock.
 - 2026-12-14 19:55 BOT | OpenCode | Publicó el README final en inglés con capturas, arquitectura Mermaid, tabla de servicios AWS, tres casos de uso, guía local/deploy, limitaciones honestas y seguridad; documentos internos siguen en español | Crear Lambda/Amplify, reemplazar el placeholder de demo y ejecutar los tres ejemplos reales.
+- 2026-12-14 20:15 BOT | OpenCode | Verificó la sesión AWS en `us-east-1`, validó Nova 2 Lite con `us.amazon.nova-2-lite-v1:0` (`BEDROK_OK`) y migró la decisión/documentación a Node.js 22; los recursos aún no existen | Crear IAM/Lambda/Function URL, autorizar Amplify y configurar el presupuesto.

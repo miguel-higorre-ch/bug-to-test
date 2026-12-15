@@ -5,7 +5,7 @@
 ```mermaid
 flowchart LR
   U[Usuario] --> A[React + Vite + TypeScript + Tailwind<br/>AWS Amplify]
-  A -->|POST /generate| L[Lambda Node.js 20<br/>Function URL]
+  A -->|POST /generate| L[Lambda Node.js 22<br/>Function URL]
   L -->|Converse API| B[Amazon Bedrock<br/>Nova 2 Lite]
 ```
 

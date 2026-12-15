@@ -40,7 +40,7 @@ The result view brings the bug analysis, expected vs. actual behavior, reproduct
 ```mermaid
 flowchart LR
   U["QA engineer or developer"] -->|"bug text and mode"| FE["React + Vite + TypeScript<br/>hosted on AWS Amplify"]
-  FE -->|"POST /generate"| L["AWS Lambda<br/>Node.js 20 · Function URL"]
+  FE -->|"POST /generate"| L["AWS Lambda<br/>Node.js 22 · Function URL"]
   L -->|"Converse API"| B["Amazon Bedrock<br/>Nova 2 Lite"]
   B -->|"structured JSON"| L
   L --> G["Deterministic Quality Gate<br/>4 blocking checks + 1 warning"]
@@ -53,8 +53,8 @@ flowchart LR
 | Service | Role in the solution |
 |---|---|
 | **AWS Amplify Hosting** | Builds and serves the React/Vite single-page application. `VITE_API_URL` points the UI at the Lambda Function URL. |
-| **AWS Lambda** | Node.js 20 function behind a Function URL. Validates the input, calls Bedrock, parses the model response, and applies the deterministic Quality Gate. |
-| **Amazon Bedrock** | Converse API with **Nova 2 Lite** (`MODEL_ID=amazon.nova-2-lite-v1:0`) generates the structured report and Playwright TypeScript test. |
+| **AWS Lambda** | Node.js 22 function behind a Function URL. Validates the input, calls Bedrock, parses the model response, and applies the deterministic Quality Gate. |
+| **Amazon Bedrock** | Converse API with **Nova 2 Lite** (`MODEL_ID=us.amazon.nova-2-lite-v1:0`) generates the structured report and Playwright TypeScript test. |
 | **Amazon S3** | **Not used in the MVP.** The ZIP is assembled in the browser with JSZip, so there is no bucket, signed URL, or storage permission to manage. |
 
 ### API contract
@@ -129,7 +129,7 @@ The UI opens at `http://localhost:5173`. The unit and E2E suites run without AWS
 The full checklist, including IAM policy details and CORS rules, is in [`docs/DEPLOY.md`](docs/DEPLOY.md). In short:
 
 1. **Amazon Bedrock:** confirm model access for Nova 2 Lite in `us-east-1` and test a Converse call.
-2. **AWS Lambda:** package `backend/` as a Node.js 20 function, set `MODEL_ID`, attach a least-privilege role (`bedrock:InvokeModel` and CloudWatch Logs), and create a Function URL with CORS limited to the Amplify origin.
+2. **AWS Lambda:** package `backend/` as a Node.js 22 function, set `MODEL_ID=us.amazon.nova-2-lite-v1:0`, attach a least-privilege role (`bedrock:InvokeModel` and CloudWatch Logs), and create a Function URL with CORS limited to the Amplify origin.
 3. **AWS Amplify:** connect the `main` branch, set `VITE_API_URL` to the Function URL, and deploy the Vite build.
 4. **Smoke test:** run the three examples against the public URL and check the report, missing information, Quality Gate, and generated script.
 
@@ -142,7 +142,6 @@ The full checklist, including IAM policy details and CORS rules, is in [`docs/DE
 - **No real-model regression run is published yet.** Bedrock was verified separately; a public end-to-end run against the three examples is pending deployment.
 - **OpenAPI import is not supported.** It requires a new backend contract; the UI discloses the limitation and suggests pasting the relevant operation.
 - **No accounts, history, or persistence.** Each request is stateless; there is no login, saved report, or project workspace. The UI is English-only.
-- **Lambda still uses Node.js 20**, which AWS has marked deprecated. A runtime migration is planned.
 
 ### Future work
 
@@ -150,7 +149,7 @@ The full checklist, including IAM policy details and CORS rules, is in [`docs/DE
 - Execute generated tests against a seeded target app and report pass/fail evidence.
 - Add OpenAPI ingestion with a versioned backend contract.
 - Add report history, team sharing, and adapters for Cypress or pytest.
-- Migrate Lambda to a supported Node.js runtime.
+- Add a reproducible evaluation corpus for generated tests.
 
 ## Security and data handling
 
